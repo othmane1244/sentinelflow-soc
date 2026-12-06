@@ -1,0 +1,297 @@
+{
+  "attack": "dos",
+  "first_seen_s": {
+    "events-normalized": 1.26,
+    "alerte cep:DoS": 4.14,
+    "raw-netflow": 4.75,
+    "alerte autoencoder:Anomaly": 4.84,
+    "alerte classifier+autoencoder:DDoS": 4.98,
+    "alerte classifier+autoencoder:PortScan": 4.98,
+    "alerte classifier+autoencoder:WebAttack": 4.98,
+    "alerte cep:ScanThenExploit": 5.74,
+    "alerte classifier+autoencoder:Bot": 6.04
+  },
+  "alerts": [
+    {
+      "t": 4.14,
+      "detector": "cep",
+      "type": "DoS",
+      "rule": "R6",
+      "window_start": "2026-12-05 16:48:56.000"
+    },
+    {
+      "t": 4.84,
+      "detector": "autoencoder",
+      "type": "Anomaly",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.84,
+      "detector": "autoencoder",
+      "type": "Anomaly",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "autoencoder",
+      "type": "Anomaly",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "autoencoder",
+      "type": "Anomaly",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "autoencoder",
+      "type": "Anomaly",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "autoencoder",
+      "type": "Anomaly",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "autoencoder",
+      "type": "Anomaly",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "autoencoder",
+      "type": "Anomaly",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "autoencoder",
+      "type": "Anomaly",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "autoencoder",
+      "type": "Anomaly",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "autoencoder",
+      "type": "Anomaly",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "autoencoder",
+      "type": "Anomaly",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "autoencoder",
+      "type": "Anomaly",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "classifier+autoencoder",
+      "type": "DDoS",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "classifier+autoencoder",
+      "type": "PortScan",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "classifier+autoencoder",
+      "type": "DDoS",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "classifier+autoencoder",
+      "type": "PortScan",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "autoencoder",
+      "type": "Anomaly",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "autoencoder",
+      "type": "Anomaly",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "autoencoder",
+      "type": "Anomaly",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "classifier+autoencoder",
+      "type": "DDoS",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "classifier+autoencoder",
+      "type": "PortScan",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "classifier+autoencoder",
+      "type": "PortScan",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "autoencoder",
+      "type": "Anomaly",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "autoencoder",
+      "type": "Anomaly",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "autoencoder",
+      "type": "Anomaly",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "autoencoder",
+      "type": "Anomaly",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "classifier+autoencoder",
+      "type": "PortScan",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "autoencoder",
+      "type": "Anomaly",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "autoencoder",
+      "type": "Anomaly",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "autoencoder",
+      "type": "Anomaly",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "autoencoder",
+      "type": "Anomaly",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "classifier+autoencoder",
+      "type": "PortScan",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "classifier+autoencoder",
+      "type": "PortScan",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "classifier+autoencoder",
+      "type": "DDoS",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "classifier+autoencoder",
+      "type": "DDoS",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "classifier+autoencoder",
+      "type": "DDoS",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "classifier+autoencoder",
+      "type": "DDoS",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 4.98,
+      "detector": "classifier+autoencoder",
+      "type": "WebAttack",
+      "rule": null,
+      "window_start": null
+    }
+  ],
+  "alert_count": 1097
+}

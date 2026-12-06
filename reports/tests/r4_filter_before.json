@@ -1,0 +1,52 @@
+{
+  "run": 56,
+  "passed": 2,
+  "total": 5,
+  "checks": [
+    {
+      "ip": "10.96.56.1",
+      "scan": "classifier@0.6",
+      "web": "classifier@0.95",
+      "expected_r4": false,
+      "got_r4": true,
+      "latency_s": 0.04,
+      "ok": false
+    },
+    {
+      "ip": "10.96.56.2",
+      "scan": "classifier@0.6",
+      "web": "cep@1.0",
+      "expected_r4": false,
+      "got_r4": true,
+      "latency_s": 0.04,
+      "ok": false
+    },
+    {
+      "ip": "10.96.56.3",
+      "scan": "cep@1.0",
+      "web": "classifier@0.99",
+      "expected_r4": false,
+      "got_r4": true,
+      "latency_s": 0.05,
+      "ok": false
+    },
+    {
+      "ip": "10.96.56.4",
+      "scan": "cep@1.0",
+      "web": "cep@1.0",
+      "expected_r4": true,
+      "got_r4": true,
+      "latency_s": 0.05,
+      "ok": true
+    },
+    {
+      "ip": "10.96.56.5",
+      "scan": "classifier@0.97",
+      "web": "cep@1.0",
+      "expected_r4": true,
+      "got_r4": true,
+      "latency_s": 0.05,
+      "ok": true
+    }
+  ]
+}

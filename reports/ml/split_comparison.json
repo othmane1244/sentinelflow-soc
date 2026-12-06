@@ -1,0 +1,30 @@
+{
+  "same_flows": 1450945,
+  "chronological": {
+    "macro_f1": 0.8247,
+    "weighted_f1": 0.9863,
+    "f1": {
+      "Normal": 0.9934,
+      "DoS": 0.9238,
+      "DDoS": 0.9965,
+      "PortScan": 0.3029,
+      "BruteForce": 0.9385,
+      "WebAttack": 0.9456,
+      "Bot": 0.6726
+    }
+  },
+  "random": {
+    "macro_f1": 0.9444,
+    "weighted_f1": 0.9978,
+    "f1": {
+      "Normal": 0.9987,
+      "DoS": 0.992,
+      "DDoS": 0.9989,
+      "PortScan": 0.9597,
+      "BruteForce": 0.9737,
+      "WebAttack": 0.9574,
+      "Bot": 0.7302
+    }
+  },
+  "optimism_macro_f1": 0.1197
+}

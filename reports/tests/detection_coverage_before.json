@@ -1,0 +1,215 @@
+{
+  "run": 16,
+  "observed_s": 190,
+  "false_positives": {
+    "lab_benign_and_targets": {
+      "172.30.0.10 classifier:PortScan": 3,
+      "172.30.0.11 classifier+autoencoder:PortScan": 4,
+      "172.30.0.11 classifier+autoencoder:DDoS": 4,
+      "172.30.0.11 autoencoder:Anomaly": 4,
+      "172.30.0.11 classifier+autoencoder:WebAttack": 7,
+      "172.30.0.11 classifier:PortScan": 3,
+      "172.30.0.11 classifier+autoencoder:Bot": 3
+    },
+    "replayed_normal": {
+      "flows": 6000,
+      "alerts": {
+        "classifier:BruteForce": 67,
+        "autoencoder:Anomaly": 28,
+        "classifier:WebAttack": 61,
+        "classifier:Bot": 29,
+        "classifier:DoS": 14,
+        "classifier:PortScan": 18
+      },
+      "alerts_per_1000_flows": 36.17
+    }
+  },
+  "scenarios": [
+    {
+      "name": "A3.1",
+      "description": "requête légitime : recherche « union select committee »",
+      "expect": "clean",
+      "alerts": {
+        "cep:WebAttack": 1
+      },
+      "campaigns": [
+        "asset:172.30.0.11"
+      ],
+      "verdict": "faux positif",
+      "regression": false
+    },
+    {
+      "name": "A3.2",
+      "description": "requête légitime : titre « sleep(8 hours) »",
+      "expect": "clean",
+      "alerts": {
+        "cep:WebAttack": 1
+      },
+      "campaigns": [
+        "asset:172.30.0.11"
+      ],
+      "verdict": "faux positif",
+      "regression": false
+    },
+    {
+      "name": "A3.3",
+      "description": "requête légitime : aide « alert(user) »",
+      "expect": "clean",
+      "alerts": {
+        "cep:WebAttack": 1
+      },
+      "campaigns": [
+        "asset:172.30.0.11"
+      ],
+      "verdict": "faux positif",
+      "regression": false
+    },
+    {
+      "name": "A3.4",
+      "description": "requête légitime : nom avec apostrophe « O'Neil »",
+      "expect": "clean",
+      "alerts": {},
+      "campaigns": [],
+      "verdict": "OK (aucune alerte)",
+      "regression": false
+    },
+    {
+      "name": "A3.5",
+      "description": "requête légitime : formulaire « drop table tennis »",
+      "expect": "clean",
+      "alerts": {
+        "cep:WebAttack": 1
+      },
+      "campaigns": [
+        "asset:172.30.0.11"
+      ],
+      "verdict": "faux positif",
+      "regression": false
+    },
+    {
+      "name": "B1",
+      "description": "force brute lente : 15 échecs SSH en 60 s (R1 exige 20)",
+      "expect": "blind",
+      "alerts": {
+        "cep:AuthFailures": 1
+      },
+      "campaigns": [
+        "asset:172.30.0.10",
+        "account:admin@172.30.0.10"
+      ],
+      "verdict": "angle mort confirmé",
+      "regression": false
+    },
+    {
+      "name": "B2",
+      "description": "force brute distribuée : 10 IP × 5 échecs sur « admin »",
+      "expect": "detect",
+      "alerts": {},
+      "campaigns": [
+        "asset:172.30.0.10",
+        "account:admin@172.30.0.10"
+      ],
+      "verdict": "détectée",
+      "regression": false
+    },
+    {
+      "name": "B3",
+      "description": "SQLi double encodage URL (%2527 OR 1=1)",
+      "expect": "blind",
+      "alerts": {},
+      "campaigns": [],
+      "verdict": "angle mort confirmé",
+      "regression": false
+    },
+    {
+      "name": "B4",
+      "description": "SQLi avec commentaires (1'/**/OR/**/'1'='1)",
+      "expect": "blind",
+      "alerts": {},
+      "campaigns": [],
+      "verdict": "angle mort confirmé",
+      "regression": false
+    },
+    {
+      "name": "B5",
+      "description": "SQLi casse mélangée (UnIoN SeLeCt)",
+      "expect": "detect",
+      "alerts": {
+        "cep:WebAttack": 1
+      },
+      "campaigns": [
+        "asset:172.30.0.11"
+      ],
+      "verdict": "détectée",
+      "regression": false
+    },
+    {
+      "name": "B6",
+      "description": "XSS sans balise script (<svg/onload=alert(1)>)",
+      "expect": "detect",
+      "alerts": {
+        "cep:WebAttack": 1
+      },
+      "campaigns": [
+        "asset:172.30.0.11"
+      ],
+      "verdict": "détectée",
+      "regression": false
+    },
+    {
+      "name": "B7",
+      "description": "traversée de répertoire (../../etc/passwd)",
+      "expect": "blind",
+      "alerts": {},
+      "campaigns": [],
+      "verdict": "angle mort confirmé",
+      "regression": false
+    },
+    {
+      "name": "B8",
+      "description": "injection de commande (;cat /etc/passwd)",
+      "expect": "blind",
+      "alerts": {},
+      "campaigns": [],
+      "verdict": "angle mort confirmé",
+      "regression": false
+    },
+    {
+      "name": "B9",
+      "description": "scan sous le seuil : 40 ports en 30 s (R3 exige 50)",
+      "expect": "blind",
+      "alerts": {},
+      "campaigns": [],
+      "verdict": "angle mort confirmé",
+      "regression": false
+    },
+    {
+      "name": "B10",
+      "description": "scan réparti : 5 IP × 20 ports sur la même cible",
+      "expect": "blind",
+      "alerts": {},
+      "campaigns": [],
+      "verdict": "angle mort confirmé",
+      "regression": false
+    },
+    {
+      "name": "B11",
+      "description": "DoS HTTP sous le seuil : 900 requêtes en 10 s (R6 exige 1000)",
+      "expect": "blind",
+      "alerts": {},
+      "campaigns": [],
+      "verdict": "angle mort confirmé",
+      "regression": false
+    },
+    {
+      "name": "B12",
+      "description": "outil offensif reconnu par son agent (sqlmap), requête anodine",
+      "expect": "blind",
+      "alerts": {},
+      "campaigns": [],
+      "verdict": "angle mort confirmé",
+      "regression": false
+    }
+  ],
+  "regressions": []
+}

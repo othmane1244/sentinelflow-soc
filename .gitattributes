@@ -1,0 +1,12 @@
+# Les scripts tournent dans des conteneurs Linux : fins de ligne LF obligatoires,
+# même si le dépôt est cloné sous Windows avec core.autocrlf=true.
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.conf text eol=lf
+Dockerfile text eol=lf
+*.onnx binary
+*.parquet binary
+*.png binary

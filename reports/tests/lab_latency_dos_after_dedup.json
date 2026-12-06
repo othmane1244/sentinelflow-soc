@@ -1,0 +1,93 @@
+{
+  "attack": "dos_after_dedup",
+  "first_seen_s": {
+    "events-normalized": 1.06,
+    "raw-netflow": 5.25,
+    "alerte autoencoder:Anomaly": 5.35,
+    "alerte classifier+autoencoder:PortScan": 5.35,
+    "alerte classifier+autoencoder:Bot": 5.35,
+    "alerte classifier+autoencoder:DDoS": 5.35,
+    "alerte classifier+autoencoder:WebAttack": 5.35,
+    "alerte cep:DoS": 5.7
+  },
+  "alerts": [
+    {
+      "t": 5.35,
+      "detector": "autoencoder",
+      "type": "Anomaly",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 5.35,
+      "detector": "classifier+autoencoder",
+      "type": "PortScan",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 5.35,
+      "detector": "classifier+autoencoder",
+      "type": "Bot",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 5.35,
+      "detector": "classifier+autoencoder",
+      "type": "DDoS",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 5.35,
+      "detector": "classifier+autoencoder",
+      "type": "WebAttack",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 5.61,
+      "detector": "classifier+autoencoder",
+      "type": "Bot",
+      "rule": null,
+      "window_start": null
+    },
+    {
+      "t": 5.7,
+      "detector": "cep",
+      "type": "DoS",
+      "rule": "R6",
+      "window_start": "2026-12-05 18:05:56.000"
+    },
+    {
+      "t": 7.16,
+      "detector": "cep",
+      "type": "DoS",
+      "rule": "R6",
+      "window_start": "2026-12-05 18:05:58.000"
+    },
+    {
+      "t": 9.11,
+      "detector": "cep",
+      "type": "DoS",
+      "rule": "R6",
+      "window_start": "2026-12-05 18:06:00.000"
+    },
+    {
+      "t": 12.87,
+      "detector": "cep",
+      "type": "DoS",
+      "rule": "R6",
+      "window_start": "2026-12-05 18:06:02.000"
+    },
+    {
+      "t": 14.68,
+      "detector": "cep",
+      "type": "DoS",
+      "rule": "R6",
+      "window_start": "2026-12-05 18:06:04.000"
+    }
+  ],
+  "alert_count": 11
+}

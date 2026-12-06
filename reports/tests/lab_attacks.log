@@ -1,0 +1,23 @@
+== T2 bruteforce SSH (hydra)
+[DATA] max 4 tasks per 1 server, overall 4 tasks, 38 login tries (l:1/p:38), ~10 tries per task
+[DATA] attacking ssh://ssh-target:22/
+[22][ssh] host: ssh-target   login: admin   password: sunshine
+1 of 1 target successfully completed, 1 valid password found
+Hydra (https://github.com/vanhauser-thc/thc-hydra) finished at 2026-12-05 16:34:14
+[16:34:14] terminé
+== T3 scenario complet
+[16:34:44] XSS : <svg onload=alert(1)>
+[16:34:45] XSS : javascript:alert(1)
+[16:34:45] terminé
+[16:34:50] === 4/4 Force brute SSH ===
+[16:34:50] hydra contre admin@ssh-target (le bon mot de passe est en fin de liste)
+Hydra v9.5 (c) 2023 by van Hauser/THC & David Maciejak - Please do not use in military or secret service organizations, or for illegal purposes (this is non-binding, these *** ignore laws and ethics anyway).
+
+Hydra (https://github.com/vanhauser-thc/thc-hydra) starting at 2026-12-05 16:34:50
+[DATA] max 4 tasks per 1 server, overall 4 tasks, 38 login tries (l:1/p:38), ~10 tries per task
+[DATA] attacking ssh://ssh-target:22/
+[22][ssh] host: ssh-target   login: admin   password: sunshine
+1 of 1 target successfully completed, 1 valid password found
+Hydra (https://github.com/vanhauser-thc/thc-hydra) finished at 2026-12-05 16:35:49
+[16:35:49] terminé
+[16:35:49] Scénario terminé : voir la console SOC sur http://localhost:3000

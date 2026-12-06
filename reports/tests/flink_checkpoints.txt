@@ -1,0 +1,3 @@
+cyberstream-2-detect checkpoints réussis 30 échoués 1 durée moy 10 ms max 66 ms taille moy 83 Kio
+cyberstream-1-normalize checkpoints réussis 30 échoués 0 durée moy 13 ms max 148 ms taille moy 4 Kio
+cyberstream-3-cep checkpoints réussis 30 échoués 1 durée moy 16 ms max 41 ms taille moy 1737 Kio

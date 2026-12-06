@@ -1,0 +1,73 @@
+{
+  "run": 144,
+  "models_version": "20261206-012023",
+  "thresholds": {
+    "attack_low": 0.6,
+    "attack_high": 0.9,
+    "class_low": {
+      "DoS": 0.96316,
+      "DDoS": 0.877438,
+      "PortScan": 0.758893,
+      "BruteForce": 0.922873,
+      "WebAttack": 0.6,
+      "Bot": 0.6
+    },
+    "class_high": {
+      "DoS": 0.98337,
+      "DDoS": 0.963195,
+      "PortScan": 0.9,
+      "BruteForce": 0.922873,
+      "WebAttack": 0.9,
+      "Bot": 0.9
+    },
+    "ae_threshold": 0.6338639175295879
+  },
+  "flows": 210,
+  "agreement": 210,
+  "agreement_rate": 1.0,
+  "per_class": {
+    "Bot": {
+      "flows": 30,
+      "alerted": 24,
+      "right_type": 24,
+      "expected_alerted": 24
+    },
+    "BruteForce": {
+      "flows": 30,
+      "alerted": 26,
+      "right_type": 26,
+      "expected_alerted": 26
+    },
+    "DDoS": {
+      "flows": 30,
+      "alerted": 30,
+      "right_type": 30,
+      "expected_alerted": 30
+    },
+    "DoS": {
+      "flows": 30,
+      "alerted": 25,
+      "right_type": 24,
+      "expected_alerted": 25
+    },
+    "Normal": {
+      "flows": 30,
+      "alerted": 0,
+      "right_type": 0,
+      "expected_alerted": 0
+    },
+    "PortScan": {
+      "flows": 30,
+      "alerted": 24,
+      "right_type": 23,
+      "expected_alerted": 24
+    },
+    "WebAttack": {
+      "flows": 30,
+      "alerted": 25,
+      "right_type": 25,
+      "expected_alerted": 25
+    }
+  },
+  "mismatches": []
+}

@@ -1,0 +1,16 @@
+
+  [OK ] R1 BruteForce (10.99.249.10)  2.66 s
+  [OK ] R2 AccountCompromise (10.99.249.10)  2.72 s
+  [OK ] R5 WebAttack (10.99.249.11)  0.12 s
+  [OK ] R5 WebAttack (10.99.249.12)  0.22 s
+  [OK ] R3 PortScan (10.99.249.13)  5.3 s
+  [OK ] R4 ScanThenExploit (10.99.249.13)  0.26 s
+  [OK ] R6 DoS (10.99.249.14)  5.88 s
+  [OK ] EF-05 événements normalisés (r1r2 : 26 attendus)  26
+  [OK ] EF-05 schéma commun respecté  []
+  [OK ] EF-06 2 messages illisibles en dead-letter  ["ParseError: flux non JSON : Expecting property name enclosed in double quotes", "ParseError: ligne access.log non reconnue"]
+  [OK ] EF-07 features par IP (auth_failed = 25, ratio > 0,9)  {"auth_failed": 25, "auth_fail_ratio": 0.9615384615384616, "window_start": "2026-12-05T17:58:30"}
+  [OK ] EF-12 alertes R1 + R2 regroupées en un incident  {"count": 2, "types": {"BruteForce": 1, "AccountCompromise": 1}, "severity": "critical"}
+  [OK ] API : un incident par IP de test  5
+
+13/13 vérifications réussies — rapport : reports/tests/integration.json

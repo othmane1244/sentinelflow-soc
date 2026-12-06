@@ -1,0 +1,9 @@
+.git
+.env
+data
+console/node_modules
+console/dist
+**/__pycache__
+**/*.pyc
+reports
+docs

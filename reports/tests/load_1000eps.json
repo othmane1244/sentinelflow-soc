@@ -1,0 +1,404 @@
+{
+  "label": "1000eps",
+  "run": 101,
+  "target_rate": 1000,
+  "duration_s": 60,
+  "produced": 60000,
+  "producer_errors": 0,
+  "achieved_input_rate": 1000.0,
+  "normalized_unique": 60000,
+  "duplicates": 0,
+  "loss_pct": 0.0,
+  "output_rate_avg_steady": 1001.8,
+  "output_rate_max": 2300,
+  "peak_backlog_msgs": 600,
+  "drained_at_s": 60.0,
+  "drain_after_injection_s": 0.0,
+  "event_latency_s": {
+    "p50": 0.156,
+    "p95": 0.25,
+    "p99": 1.034,
+    "max": 1.128
+  },
+  "alerts": 29505,
+  "alert_latency_s": {
+    "p50": 0.273,
+    "p95": 0.452,
+    "p99": 1.219,
+    "max": 1.777
+  },
+  "alert_types": {
+    "classifier:Bot": 4665,
+    "classifier:PortScan": 4649,
+    "classifier:WebAttack": 4344,
+    "classifier:DDoS": 4301,
+    "classifier:DoS": 4056,
+    "classifier:BruteForce": 3975,
+    "cep:ScanThenExploit": 2297,
+    "autoencoder:Anomaly": 232,
+    "classifier+autoencoder:WebAttack": 226,
+    "classifier+autoencoder:PortScan": 187
+  },
+  "timeline": [
+    {
+      "t": 0,
+      "in": 1000,
+      "out": 900,
+      "backlog": 100
+    },
+    {
+      "t": 1,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 2,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 3,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 4,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 5,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 6,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 7,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 8,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 9,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 10,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 11,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 12,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 13,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 14,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 15,
+      "in": 700,
+      "out": 800,
+      "backlog": 0
+    },
+    {
+      "t": 16,
+      "in": 600,
+      "out": 0,
+      "backlog": 600
+    },
+    {
+      "t": 17,
+      "in": 1700,
+      "out": 2300,
+      "backlog": 0
+    },
+    {
+      "t": 18,
+      "in": 1000,
+      "out": 800,
+      "backlog": 200
+    },
+    {
+      "t": 19,
+      "in": 1000,
+      "out": 1100,
+      "backlog": 100
+    },
+    {
+      "t": 20,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 21,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 22,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 23,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 24,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 25,
+      "in": 1000,
+      "out": 962,
+      "backlog": 138
+    },
+    {
+      "t": 26,
+      "in": 1000,
+      "out": 1038,
+      "backlog": 100
+    },
+    {
+      "t": 27,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 28,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 29,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 30,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 31,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 32,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 33,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 34,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 35,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 36,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 37,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 38,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 39,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 40,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 41,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 42,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 43,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 44,
+      "in": 1000,
+      "out": 984,
+      "backlog": 116
+    },
+    {
+      "t": 45,
+      "in": 1000,
+      "out": 1016,
+      "backlog": 100
+    },
+    {
+      "t": 46,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 100
+    },
+    {
+      "t": 47,
+      "in": 600,
+      "out": 200,
+      "backlog": 500
+    },
+    {
+      "t": 48,
+      "in": 1400,
+      "out": 1848,
+      "backlog": 52
+    },
+    {
+      "t": 49,
+      "in": 1000,
+      "out": 896,
+      "backlog": 156
+    },
+    {
+      "t": 50,
+      "in": 1000,
+      "out": 1156,
+      "backlog": 0
+    },
+    {
+      "t": 51,
+      "in": 1000,
+      "out": 800,
+      "backlog": 200
+    },
+    {
+      "t": 52,
+      "in": 1000,
+      "out": 1099,
+      "backlog": 101
+    },
+    {
+      "t": 53,
+      "in": 1000,
+      "out": 901,
+      "backlog": 200
+    },
+    {
+      "t": 54,
+      "in": 1000,
+      "out": 1000,
+      "backlog": 200
+    },
+    {
+      "t": 55,
+      "in": 1000,
+      "out": 1200,
+      "backlog": 0
+    },
+    {
+      "t": 56,
+      "in": 1000,
+      "out": 800,
+      "backlog": 200
+    },
+    {
+      "t": 57,
+      "in": 1000,
+      "out": 1200,
+      "backlog": 0
+    },
+    {
+      "t": 58,
+      "in": 1000,
+      "out": 800,
+      "backlog": 200
+    },
+    {
+      "t": 59,
+      "in": 1000,
+      "out": 1200,
+      "backlog": 0
+    }
+  ]
+}

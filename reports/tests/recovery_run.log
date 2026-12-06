@@ -1,0 +1,32 @@
+=== panne du taskmanager sous charge ===
+18:54:17 sonde : 22 échecs SSH
+{"phase": "before", "ip": "10.94.238.1", "r1_after_s": 3.02}
+18:54:36 checkpoint CEP postérieur à la sonde : 1796496872920 ms
+18:54:36 docker compose kill flink-taskmanager
+18:54:42 docker compose start flink-taskmanager
+18:55:08 3 jobs RUNNING, reprise en 32 s
+    cyberstream-3-cep 77d1ec63e20814b7fecce7294afbf69c
+    cyberstream-2-detect 41c7dfee9fef10b85ac6d3bc9cdcee65
+    cyberstream-1-normalize c7a2ac0ba35ef9538231dc035dee8249
+18:55:09 sonde : succès SSH, R2 attendue
+{"phase": "after", "ip": "10.94.238.1", "failures_age_s": 52.5, "r2_after_s": 4.06, "state_restored": true}
+{"produced": 150000, "normalized_unique": 150000, "loss_pct": 0.0, "duplicates": 15300, "duplicate_alerts_in_kafka": 762, "order_violations_per_ip": 0, "ips_on_several_partitions": 0, "es_events_indexed": {"count": 150000, "expected_unique": 150000, "duplicates_in_es": 0}, "drained_at_s": 150.5}
+=== panne du jobmanager sous charge ===
+18:57:13 sonde : 22 échecs SSH
+{"phase": "before", "ip": "10.94.116.1", "r1_after_s": 2.37}
+18:57:44 checkpoint CEP postérieur à la sonde : 1796497059978 ms
+18:57:44 docker compose kill flink-jobmanager
+18:57:50 docker compose start flink-jobmanager
+18:58:51 3 jobs RUNNING, reprise en 67 s
+    cyberstream-3-cep eaf579978af4fd9c76cd090d9006646e
+    cyberstream-1-normalize ccb5b91681d10ed30c63adb9468d2755
+    cyberstream-2-detect 5426b356526ae90e64c0ae2cea5d6a02
+flink-watchdog-1  | 2026-12-05T18:58:31Z Reprise de cyberstream-1-normalize depuis /opt/flink/checkpoints/c7a2ac0ba35ef9538231dc035dee8249/chk-212
+flink-watchdog-1  | 2026-12-05T18:58:35Z Job cyberstream-1-normalize soumis : ccb5b91681d10ed30c63adb9468d2755
+flink-watchdog-1  | 2026-12-05T18:58:35Z Reprise de cyberstream-2-detect depuis /opt/flink/checkpoints/41c7dfee9fef10b85ac6d3bc9cdcee65/chk-105
+flink-watchdog-1  | 2026-12-05T18:58:40Z Job cyberstream-2-detect soumis : 5426b356526ae90e64c0ae2cea5d6a02
+flink-watchdog-1  | 2026-12-05T18:58:40Z Reprise de cyberstream-3-cep depuis /opt/flink/checkpoints/77d1ec63e20814b7fecce7294afbf69c/chk-28
+flink-watchdog-1  | 2026-12-05T18:58:48Z Job cyberstream-3-cep soumis : eaf579978af4fd9c76cd090d9006646e
+18:58:52 sonde : succès SSH, R2 attendue
+{"phase": "after", "ip": "10.94.116.1", "failures_age_s": 100.1, "r2_after_s": 3.93, "state_restored": true}
+{"produced": 150000, "normalized_unique": 150000, "loss_pct": 0.0, "duplicates": 55162, "duplicate_alerts_in_kafka": 3679, "order_violations_per_ip": 0, "ips_on_several_partitions": 0, "es_events_indexed": {"count": 150000, "expected_unique": 150000, "duplicates_in_es": 0}, "drained_at_s": 150.0}

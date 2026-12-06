@@ -1,0 +1,37 @@
+{
+  "incident": "c8634ea29b21",
+  "action_id": "6ba4e66a7315",
+  "initial_status": "proposed",
+  "before": {
+    "attacker": "open",
+    "control": "open"
+  },
+  "viewer_approve_http": 403,
+  "approve_http": 200,
+  "executed_status": "executed",
+  "approve_to_executed_s": 2.27,
+  "during": {
+    "attacker": "blocked",
+    "control": "open"
+  },
+  "revoke_http": 200,
+  "revoked_status": "revoked",
+  "after": {
+    "attacker": "open"
+  },
+  "forged_event": {
+    "control_after": "open",
+    "api_unsigned_ignored": 1,
+    "responder_rejections": 1
+  },
+  "checks": {
+    "proposée sans exécution": true,
+    "lecteur refusé (403)": true,
+    "approbation -> exécutée": true,
+    "attaquant coupé": true,
+    "témoin non affecté": true,
+    "levée -> accès rétabli": true,
+    "événement forgé sans effet": true
+  },
+  "ok": true
+}

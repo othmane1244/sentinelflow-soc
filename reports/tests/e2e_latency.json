@@ -1,0 +1,42 @@
+{
+  "run": 116,
+  "path": "raw-web -> normalize -> CEP R5 -> alerts -> API -> WebSocket",
+  "probe_every_s": 2.0,
+  "phases": [
+    {
+      "background_rate_target": 0,
+      "background_rate_sent": 0.0,
+      "probes": 20,
+      "received": 20,
+      "lost": 0,
+      "p50_s": 0.044,
+      "p95_s": 0.103,
+      "max_s": 0.139,
+      "mean_s": 0.055
+    },
+    {
+      "background_rate_target": 500,
+      "background_rate_sent": 499.9,
+      "probes": 20,
+      "received": 20,
+      "lost": 0,
+      "p50_s": 0.164,
+      "p95_s": 0.19,
+      "max_s": 0.194,
+      "mean_s": 0.154
+    },
+    {
+      "background_rate_target": 2000,
+      "background_rate_sent": 1999.5,
+      "probes": 20,
+      "received": 20,
+      "lost": 0,
+      "p50_s": 0.104,
+      "p95_s": 0.134,
+      "max_s": 0.139,
+      "mean_s": 0.102
+    }
+  ],
+  "objective": "latence < 5 s (cahier des charges)",
+  "ok": true
+}

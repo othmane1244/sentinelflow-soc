@@ -1,0 +1,9 @@
+# Indicateurs de démonstration (P2.1). Format : indicateur,type,source,catégorie,confiance
+# Plages réservées à la documentation (RFC 5737) et domaines .example (RFC 2606) :
+# aucun vrai acteur n'est désigné. Les vraies listes : scripts/update_threat_intel.py
+203.0.113.0/24,cidr,demo-rfc5737,scanner,medium
+198.51.100.23,ip,demo-rfc5737,c2-botnet,high
+evil.example,domain,demo-rfc2606,phishing,high
+malware.example,domain,demo-rfc2606,malware-distribution,high
+# Attaquant du labo : connu de la TI, pour montrer l'enrichissement de bout en bout
+172.30.0.66,ip,lab,attaquant-labo,high

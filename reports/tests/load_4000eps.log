@@ -1,0 +1,44 @@
+[4000eps] série 74, 4000 msg/s pendant 60 s, 1709 flux modèles (replay.parquet)
+[4000eps] injection terminée : 240000 messages en 60.0 s (4000 msg/s), erreurs producteur : 0
+{
+  "label": "4000eps",
+  "run": 74,
+  "target_rate": 4000,
+  "duration_s": 60,
+  "produced": 240000,
+  "producer_errors": 0,
+  "achieved_input_rate": 4000.0,
+  "normalized_unique": 240000,
+  "duplicates": 0,
+  "loss_pct": 0.0,
+  "output_rate_avg_steady": 4038.5,
+  "output_rate_max": 9618,
+  "peak_backlog_msgs": 3075,
+  "drained_at_s": 60.5,
+  "drain_after_injection_s": 0.5,
+  "event_latency_s": {
+    "p50": 0.204,
+    "p95": 0.358,
+    "p99": 1.132,
+    "max": 1.713
+  },
+  "alerts": 117464,
+  "alert_latency_s": {
+    "p50": 0.354,
+    "p95": 0.539,
+    "p99": 1.272,
+    "max": 1.986
+  },
+  "alert_types": {
+    "classifier:PortScan": 18845,
+    "classifier:Bot": 18454,
+    "classifier:WebAttack": 17461,
+    "classifier:DDoS": 17153,
+    "classifier:DoS": 16119,
+    "classifier:BruteForce": 15447,
+    "cep:ScanThenExploit": 9323,
+    "autoencoder:Anomaly": 847,
+    "classifier+autoencoder:WebAttack": 845,
+    "classifier+autoencoder:PortScan": 710
+  }
+}

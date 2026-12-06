@@ -1,0 +1,21 @@
+NAME                                  CPU %     MEM USAGE / LIMIT   MEM %
+cyberstream-tester-run-a346d63b7ffb   34.81%    88.97MiB / 1GiB     8.69%
+cyberstream-flowmeter-1               0.03%     100.2MiB / 256MiB   39.15%
+cyberstream-flink-taskmanager-1       150.34%   2.155GiB / 3GiB     71.82%
+cyberstream-flink-jobmanager-1        0.79%     524MiB / 1GiB       51.17%
+cyberstream-indexer-1                 31.91%    48.85MiB / 256MiB   19.08%
+cyberstream-console-1                 0.00%     18.42MiB / 64MiB    28.78%
+cyberstream-benign-1                  0.67%     13.37MiB / 128MiB   10.44%
+cyberstream-grafana-1                 0.07%     97.21MiB / 256MiB   37.97%
+cyberstream-kibana-1                  4.91%     535.7MiB / 1GiB     52.31%
+cyberstream-ssh-target-1              0.00%     10.27MiB / 256MiB   4.01%
+cyberstream-dvwa-1                    0.21%     167.3MiB / 384MiB   43.57%
+cyberstream-filebeat-1                0.19%     69.32MiB / 256MiB   27.08%
+cyberstream-attacker-1                0.00%     38.89MiB / 384MiB   10.13%
+cyberstream-elasticsearch-1           34.21%    1.68GiB / 2GiB      83.98%
+cyberstream-api-1                     36.44%    134.8MiB / 384MiB   35.09%
+cyberstream-prometheus-1              1.55%     140MiB / 512MiB     27.34%
+cyberstream-cadvisor-1                1.58%     38.43MiB / 200MiB   19.21%
+cyberstream-kafka-exporter-1          1.00%     14.15MiB / 128MiB   11.05%
+cyberstream-kafka-ui-1                0.43%     234.8MiB / 384MiB   61.14%
+cyberstream-kafka-1                   46.60%    752MiB / 1GiB       73.44%

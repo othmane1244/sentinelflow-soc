@@ -1,0 +1,63 @@
+=== panne du TaskManager sous charge (1000 msg/s, 120 s) ===
+[failover] série 116, 1000 msg/s pendant 120 s, 1709 flux modèles (replay.parquet)
+[failover] injection terminée : 120000 messages en 120.0 s (1000 msg/s), erreurs producteur : 0
+{
+  "label": "failover",
+  "run": 116,
+  "target_rate": 1000,
+  "duration_s": 120,
+  "produced": 120000,
+  "producer_errors": 0,
+  "achieved_input_rate": 1000.0,
+  "normalized_unique": 120000,
+  "duplicates": 11249,
+  "loss_pct": 0.0,
+  "output_rate_avg_steady": 1000.0,
+  "output_rate_max": 9358,
+  "peak_backlog_msgs": 29284,
+  "drained_at_s": 120.5,
+  "drain_after_injection_s": 0.5,
+  "event_latency_s": {
+    "p50": 0.227,
+    "p95": 24.022,
+    "p99": 28.709,
+    "max": 30.076
+  },
+  "alerts": 78669,
+  "alert_latency_s": {
+    "p50": 0.439,
+    "p95": 47.42,
+    "p99": 52.771,
+    "max": 61.039
+  },
+  "alert_types": {
+    "classifier:PortScan": 12316,
+    "classifier:Bot": 12310,
+    "classifier:DDoS": 11574,
+    "classifier:WebAttack": 11529,
+    "classifier:DoS": 10671,
+    "classifier:BruteForce": 10261,
+    "cep:ScanThenExploit": 7087,
+    "classifier+autoencoder:WebAttack": 551,
+    "autoencoder:Anomaly": 507,
+    "classifier+autoencoder:PortScan": 448
+  }
+}
+17:01:25 docker kill flink-taskmanager
+ Container cyberstream-flink-taskmanager-1  Killing
+ Container cyberstream-flink-taskmanager-1  Killed
+17:01:31 docker compose start flink-taskmanager
+ Container cyberstream-flink-jobmanager-1  Waiting
+ Container cyberstream-flink-jobmanager-1  Healthy
+ Container cyberstream-flink-taskmanager-1  Starting
+ Container cyberstream-flink-taskmanager-1  Started
+17:01:36 cyberstream-2-detect:RUNNING(4/4) cyberstream-3-cep:RUNNING(18/18) cyberstream-1-normalize:RUNNING(2/2)
+17:01:38 cyberstream-1-normalize:RUNNING(2/2) cyberstream-2-detect:RESTARTING(0/4) cyberstream-3-cep:RUNNING(18/18)
+17:01:41 cyberstream-1-normalize:RESTARTING(0/2) cyberstream-3-cep:RUNNING(18/18) cyberstream-2-detect:RESTARTING(0/4)
+17:01:44 cyberstream-3-cep:RUNNING(18/18) cyberstream-1-normalize:RESTARTING(0/2) cyberstream-2-detect:RESTARTING(0/4)
+17:01:47 cyberstream-2-detect:RESTARTING(0/4) cyberstream-1-normalize:RESTARTING(0/2) cyberstream-3-cep:RESTARTING(0/18)
+17:01:50 cyberstream-3-cep:RESTARTING(0/18) cyberstream-2-detect:RUNNING(2/4) cyberstream-1-normalize:RESTARTING(0/2)
+17:01:53 cyberstream-2-detect:RUNNING(4/4) cyberstream-3-cep:RESTARTING(0/18) cyberstream-1-normalize:RUNNING(0/2)
+17:01:56 cyberstream-1-normalize:RUNNING(2/2) cyberstream-3-cep:RESTARTING(0/18) cyberstream-2-detect:RUNNING(4/4)
+17:01:59 cyberstream-1-normalize:RUNNING(2/2) cyberstream-3-cep:RUNNING(18/18) cyberstream-2-detect:RUNNING(4/4)
+17:02:00 tous les jobs RUNNING

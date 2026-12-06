@@ -1,0 +1,231 @@
+=== palier 2000 msg/s ===
+[2000eps] série 238, 2000 msg/s pendant 60 s, 1709 flux modèles (replay.parquet)
+[2000eps] injection terminée : 120000 messages en 60.0 s (2000 msg/s), erreurs producteur : 0
+{
+  "label": "2000eps",
+  "run": 238,
+  "target_rate": 2000,
+  "duration_s": 60,
+  "produced": 120000,
+  "producer_errors": 0,
+  "achieved_input_rate": 2000.0,
+  "normalized_unique": 120000,
+  "duplicates": 0,
+  "loss_pct": 0.0,
+  "output_rate_avg_steady": 2000.0,
+  "output_rate_max": 4000,
+  "peak_backlog_msgs": 1000,
+  "drained_at_s": 61.9,
+  "drain_after_injection_s": 1.9,
+  "event_latency_s": {
+    "p50": 0.192,
+    "p95": 0.294,
+    "p99": 0.707,
+    "max": 1.51
+  },
+  "alerts": 58764,
+  "alert_latency_s": {
+    "p50": 0.324,
+    "p95": 0.506,
+    "p99": 1.169,
+    "max": 1.777
+  },
+  "alert_types": {
+    "classifier:PortScan": 9339,
+    "classifier:Bot": 9252,
+    "classifier:DDoS": 8668,
+    "classifier:WebAttack": 8625,
+    "classifier:DoS": 8040,
+    "classifier:BruteForce": 7856,
+    "cep:ScanThenExploit": 4657,
+    "classifier+autoencoder:WebAttack": 442,
+    "autoencoder:Anomaly": 397,
+    "classifier+autoencoder:PortScan": 334
+  }
+}
+=== palier 4000 msg/s ===
+[4000eps] série 74, 4000 msg/s pendant 60 s, 1709 flux modèles (replay.parquet)
+[4000eps] injection terminée : 240000 messages en 60.0 s (4000 msg/s), erreurs producteur : 0
+{
+  "label": "4000eps",
+  "run": 74,
+  "target_rate": 4000,
+  "duration_s": 60,
+  "produced": 240000,
+  "producer_errors": 0,
+  "achieved_input_rate": 4000.0,
+  "normalized_unique": 240000,
+  "duplicates": 0,
+  "loss_pct": 0.0,
+  "output_rate_avg_steady": 4038.5,
+  "output_rate_max": 9618,
+  "peak_backlog_msgs": 3075,
+  "drained_at_s": 60.5,
+  "drain_after_injection_s": 0.5,
+  "event_latency_s": {
+    "p50": 0.204,
+    "p95": 0.358,
+    "p99": 1.132,
+    "max": 1.713
+  },
+  "alerts": 117464,
+  "alert_latency_s": {
+    "p50": 0.354,
+    "p95": 0.539,
+    "p99": 1.272,
+    "max": 1.986
+  },
+  "alert_types": {
+    "classifier:PortScan": 18845,
+    "classifier:Bot": 18454,
+    "classifier:WebAttack": 17461,
+    "classifier:DDoS": 17153,
+    "classifier:DoS": 16119,
+    "classifier:BruteForce": 15447,
+    "cep:ScanThenExploit": 9323,
+    "autoencoder:Anomaly": 847,
+    "classifier+autoencoder:WebAttack": 845,
+    "classifier+autoencoder:PortScan": 710
+  }
+}
+=== palier 8000 msg/s ===
+[8000eps] série 118, 8000 msg/s pendant 60 s, 1709 flux modèles (replay.parquet)
+[8000eps] injection terminée : 460000 messages en 60.1 s (7657 msg/s), erreurs producteur : 0
+{
+  "label": "8000eps",
+  "run": 118,
+  "target_rate": 8000,
+  "duration_s": 60,
+  "produced": 460000,
+  "producer_errors": 0,
+  "achieved_input_rate": 7656.6,
+  "normalized_unique": 460000,
+  "duplicates": 0,
+  "loss_pct": 0.0,
+  "output_rate_avg_steady": 7638.5,
+  "output_rate_max": 11209,
+  "peak_backlog_msgs": 3428,
+  "drained_at_s": 60.6,
+  "drain_after_injection_s": 0.5,
+  "event_latency_s": {
+    "p50": 0.317,
+    "p95": 0.526,
+    "p99": 1.171,
+    "max": 2.118
+  },
+  "alerts": 224964,
+  "alert_latency_s": {
+    "p50": 0.473,
+    "p95": 0.725,
+    "p99": 1.835,
+    "max": 2.368
+  },
+  "alert_types": {
+    "classifier:PortScan": 35620,
+    "classifier:Bot": 35335,
+    "classifier:WebAttack": 33536,
+    "classifier:DDoS": 32697,
+    "classifier:DoS": 30744,
+    "classifier:BruteForce": 30029,
+    "cep:ScanThenExploit": 17983,
+    "autoencoder:Anomaly": 1675,
+    "classifier+autoencoder:WebAttack": 1598,
+    "classifier+autoencoder:PortScan": 1340
+  }
+}
+=== panne du TaskManager sous charge (1000 msg/s, 120 s) ===
+[failover] série 220, 1000 msg/s pendant 120 s, 1709 flux modèles (replay.parquet)
+[failover] injection terminée : 120000 messages en 120.0 s (1000 msg/s), erreurs producteur : 0
+{
+  "label": "failover",
+  "run": 220,
+  "target_rate": 1000,
+  "duration_s": 120,
+  "produced": 120000,
+  "producer_errors": 0,
+  "achieved_input_rate": 1000.0,
+  "normalized_unique": 38500,
+  "duplicates": 0,
+  "loss_pct": 67.917,
+  "output_rate_avg_steady": 292.2,
+  "output_rate_max": 2300,
+  "peak_backlog_msgs": 81500,
+  "drained_at_s": 140.0,
+  "drain_after_injection_s": 20.0,
+  "event_latency_s": {
+    "p50": 0.165,
+    "p95": 0.258,
+    "p99": 0.355,
+    "max": 1.872
+  },
+  "alerts": 18654,
+  "alert_latency_s": {
+    "p50": 0.24,
+    "p95": 0.461,
+    "p99": 0.562,
+    "max": 2.066
+  },
+  "alert_types": {
+    "classifier:PortScan": 2948,
+    "classifier:Bot": 2926,
+    "classifier:WebAttack": 2809,
+    "classifier:DDoS": 2753,
+    "classifier:DoS": 2637,
+    "classifier:BruteForce": 2401,
+    "cep:ScanThenExploit": 1435,
+    "classifier+autoencoder:WebAttack": 132,
+    "classifier+autoencoder:PortScan": 118,
+    "autoencoder:Anomaly": 112
+  }
+}
+16:56:35 docker kill flink-taskmanager
+ Container cyberstream-flink-taskmanager-1  Killing
+ Container cyberstream-flink-taskmanager-1  Killed
+16:56:41 docker compose up -d flink-taskmanager
+ Container cyberstream-flink-jobmanager-1  Recreate
+ Container cyberstream-flink-jobmanager-1  Recreated
+ Container cyberstream-flink-taskmanager-1  Recreate
+ Container cyberstream-flink-taskmanager-1  Recreated
+ Container cyberstream-flink-jobmanager-1  Starting
+ Container cyberstream-flink-jobmanager-1  Started
+ Container cyberstream-flink-jobmanager-1  Waiting
+ Container cyberstream-flink-jobmanager-1  Healthy
+ Container cyberstream-flink-taskmanager-1  Starting
+ Container cyberstream-flink-taskmanager-1  Started
+16:56:53 
+16:56:56 
+16:57:00 
+16:57:03 
+16:57:07 
+16:57:10 
+16:57:14 
+16:57:17 
+16:57:21 
+16:57:24 
+16:57:28 
+16:57:31 
+16:57:34 
+16:57:38 
+16:57:41 
+16:57:44 
+16:57:48 
+16:57:51 
+16:57:54 
+16:57:58 
+16:58:01 
+16:58:04 
+16:58:08 
+16:58:11 
+16:58:15 
+16:58:18 
+16:58:22 
+16:58:25 
+16:58:28 
+16:58:31 
+16:58:35 
+16:58:38 
+16:58:42 
+16:58:45 
+16:58:49 
+16:58:52 
+16:58:55 cyberstream-1-normalize:RUNNING

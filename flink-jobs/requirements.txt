@@ -1,0 +1,8 @@
+apache-flink==1.18.1
+onnxruntime==1.16.3
+# Versions épinglées pour éviter le retour arrière de pip (apache-beam 2.48 : numpy<1.25, pyarrow<12, protobuf<4.24)
+numpy==1.24.4
+pandas==1.5.3
+pyarrow==11.0.0
+protobuf==4.23.4
+cloudpickle==2.2.1

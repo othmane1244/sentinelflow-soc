@@ -1,0 +1,6 @@
+fastapi==0.111.1
+uvicorn[standard]==0.30.3
+aiokafka[lz4,snappy,zstd]==0.11.0   # codecs : un producteur peut compresser en lz4
+httpx==0.27.0
+prometheus-client==0.20.0
+pydantic==2.8.2

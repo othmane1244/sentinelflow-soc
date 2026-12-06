@@ -1,0 +1,232 @@
+{
+  "dataset": "CIC-IDS2017 (TrafficLabelling)",
+  "files": [
+    "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+    "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+    "Friday-WorkingHours-Morning.pcap_ISCX.csv",
+    "Monday-WorkingHours.pcap_ISCX.csv",
+    "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv",
+    "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+    "Tuesday-WorkingHours.pcap_ISCX.csv",
+    "Wednesday-workingHours.pcap_ISCX.csv"
+  ],
+  "rows": {
+    "read": 2830696,
+    "finite": 2827829,
+    "unique": 2198955,
+    "kept": 2198955,
+    "contradictory_all": 618,
+    "contradictory_removed_from_train": 511
+  },
+  "split": {
+    "method": "chronologique par (jour, label d'origine)",
+    "train": 0.7,
+    "val": 0.15,
+    "test": 0.15,
+    "purge": 0.01
+  },
+  "transform": "signed_log1p",
+  "has_ips": true,
+  "features_selected": [
+    "flow_duration",
+    "tot_bwd_pkts",
+    "totlen_fwd_pkts",
+    "totlen_bwd_pkts",
+    "fwd_pkt_len_max",
+    "fwd_pkt_len_mean",
+    "fwd_pkt_len_std",
+    "bwd_pkt_len_min",
+    "bwd_pkt_len_mean",
+    "bwd_pkt_len_std",
+    "flow_byts_s",
+    "flow_iat_std",
+    "fwd_iat_tot",
+    "fwd_iat_std",
+    "fwd_iat_min",
+    "bwd_iat_min",
+    "fwd_psh_flags",
+    "fwd_header_len",
+    "bwd_header_len",
+    "bwd_pkts_s",
+    "pkt_len_max",
+    "pkt_len_mean",
+    "pkt_len_std",
+    "fin_flag_cnt",
+    "psh_flag_cnt",
+    "fwd_act_data_pkts",
+    "fwd_seg_size_min",
+    "active_mean",
+    "active_std",
+    "idle_mean"
+  ],
+  "features_excluded": [
+    "init_fwd_win_byts",
+    "init_bwd_win_byts"
+  ],
+  "distribution": {
+    "all": {
+      "Normal": 1862525,
+      "DoS": 193730,
+      "DDoS": 128014,
+      "BruteForce": 9150,
+      "WebAttack": 2143,
+      "PortScan": 1956,
+      "Bot": 1437
+    },
+    "train_balanced": {
+      "Normal": 600000,
+      "DoS": 135476,
+      "DDoS": 89608,
+      "BruteForce": 6405,
+      "WebAttack": 1500,
+      "PortScan": 1263,
+      "Bot": 966
+    },
+    "val": {
+      "Normal": 260758,
+      "DoS": 27125,
+      "DDoS": 17922,
+      "BruteForce": 1281,
+      "WebAttack": 302,
+      "PortScan": 275,
+      "Bot": 201
+    },
+    "test": {
+      "Normal": 260758,
+      "DoS": 27124,
+      "DDoS": 17922,
+      "BruteForce": 1282,
+      "WebAttack": 301,
+      "PortScan": 274,
+      "Bot": 202
+    }
+  },
+  "time_ranges": {
+    "train": {
+      "Bot": {
+        "from": "2017-07-07 09:34:00",
+        "to": "2017-07-07 11:16:00",
+        "flows": 966
+      },
+      "BruteForce": {
+        "from": "2017-07-04 09:17:00",
+        "to": "2017-07-04 14:53:00",
+        "flows": 6405
+      },
+      "DDoS": {
+        "from": "2017-07-07 15:56:00",
+        "to": "2017-07-07 16:10:00",
+        "flows": 89608
+      },
+      "DoS": {
+        "from": "2017-07-05 09:01:00",
+        "to": "2017-07-05 11:17:00",
+        "flows": 135476
+      },
+      "Normal": {
+        "from": "2017-07-03 08:55:58",
+        "to": "2017-07-07 16:15:00",
+        "flows": 1303539
+      },
+      "PortScan": {
+        "from": "2017-07-07 13:05:00",
+        "to": "2017-07-07 14:55:00",
+        "flows": 1263
+      },
+      "WebAttack": {
+        "from": "2017-07-06 09:15:00",
+        "to": "2017-07-06 10:41:00",
+        "flows": 1500
+      }
+    },
+    "val": {
+      "Bot": {
+        "from": "2017-07-07 11:20:00",
+        "to": "2017-07-07 12:08:00",
+        "flows": 201
+      },
+      "BruteForce": {
+        "from": "2017-07-04 10:04:00",
+        "to": "2017-07-04 15:03:00",
+        "flows": 1281
+      },
+      "DDoS": {
+        "from": "2017-07-07 16:10:00",
+        "to": "2017-07-07 16:13:00",
+        "flows": 17922
+      },
+      "DoS": {
+        "from": "2017-07-05 10:03:00",
+        "to": "2017-07-05 11:18:00",
+        "flows": 27125
+      },
+      "Normal": {
+        "from": "2017-07-03 14:11:34",
+        "to": "2017-07-07 16:36:00",
+        "flows": 260758
+      },
+      "PortScan": {
+        "from": "2017-07-07 14:55:00",
+        "to": "2017-07-07 15:08:00",
+        "flows": 275
+      },
+      "WebAttack": {
+        "from": "2017-07-06 09:48:00",
+        "to": "2017-07-06 10:42:00",
+        "flows": 302
+      }
+    },
+    "test": {
+      "Bot": {
+        "from": "2017-07-07 12:12:00",
+        "to": "2017-07-07 12:59:00",
+        "flows": 202
+      },
+      "BruteForce": {
+        "from": "2017-07-04 10:12:00",
+        "to": "2017-07-04 15:11:00",
+        "flows": 1282
+      },
+      "DDoS": {
+        "from": "2017-07-07 16:13:00",
+        "to": "2017-07-07 16:16:00",
+        "flows": 17922
+      },
+      "DoS": {
+        "from": "2017-07-05 10:07:00",
+        "to": "2017-07-05 14:25:00",
+        "flows": 27124
+      },
+      "Normal": {
+        "from": "2017-07-03 15:52:31",
+        "to": "2017-07-07 17:02:00",
+        "flows": 260758
+      },
+      "PortScan": {
+        "from": "2017-07-07 15:08:00",
+        "to": "2017-07-07 15:23:00",
+        "flows": 274
+      },
+      "WebAttack": {
+        "from": "2017-07-06 09:54:00",
+        "to": "2017-07-06 10:42:00",
+        "flows": 301
+      }
+    }
+  },
+  "raw_labels": {
+    "BENIGN": 1862525,
+    "DoS Hulk": 172846,
+    "DDoS": 128014,
+    "DoS GoldenEye": 10282,
+    "FTP-Patator": 5931,
+    "DoS slowloris": 5374,
+    "DoS Slowhttptest": 5228,
+    "SSH-Patator": 3219,
+    "PortScan": 1956,
+    "Web Attack  Brute Force": 1470,
+    "Bot": 1437,
+    "Web Attack  XSS": 652,
+    "Web Attack  Sql Injection": 21
+  }
+}

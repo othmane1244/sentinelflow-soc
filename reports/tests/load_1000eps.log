@@ -1,0 +1,44 @@
+[1000eps] série 101, 1000 msg/s pendant 60 s, 1709 flux modèles (replay.parquet)
+[1000eps] injection terminée : 60000 messages en 60.0 s (1000 msg/s), erreurs producteur : 0
+{
+  "label": "1000eps",
+  "run": 101,
+  "target_rate": 1000,
+  "duration_s": 60,
+  "produced": 60000,
+  "producer_errors": 0,
+  "achieved_input_rate": 1000.0,
+  "normalized_unique": 60000,
+  "duplicates": 0,
+  "loss_pct": 0.0,
+  "output_rate_avg_steady": 1001.8,
+  "output_rate_max": 2300,
+  "peak_backlog_msgs": 600,
+  "drained_at_s": 60.0,
+  "drain_after_injection_s": 0.0,
+  "event_latency_s": {
+    "p50": 0.156,
+    "p95": 0.25,
+    "p99": 1.034,
+    "max": 1.128
+  },
+  "alerts": 29505,
+  "alert_latency_s": {
+    "p50": 0.273,
+    "p95": 0.452,
+    "p99": 1.219,
+    "max": 1.777
+  },
+  "alert_types": {
+    "classifier:Bot": 4665,
+    "classifier:PortScan": 4649,
+    "classifier:WebAttack": 4344,
+    "classifier:DDoS": 4301,
+    "classifier:DoS": 4056,
+    "classifier:BruteForce": 3975,
+    "cep:ScanThenExploit": 2297,
+    "autoencoder:Anomaly": 232,
+    "classifier+autoencoder:WebAttack": 226,
+    "classifier+autoencoder:PortScan": 187
+  }
+}

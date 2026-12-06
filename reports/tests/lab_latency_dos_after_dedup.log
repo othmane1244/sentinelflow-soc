@@ -1,0 +1,15 @@
+prêt
+{
+  "attack": "dos_after_dedup",
+  "first_seen_s": {
+    "events-normalized": 1.06,
+    "raw-netflow": 5.25,
+    "alerte autoencoder:Anomaly": 5.35,
+    "alerte classifier+autoencoder:PortScan": 5.35,
+    "alerte classifier+autoencoder:Bot": 5.35,
+    "alerte classifier+autoencoder:DDoS": 5.35,
+    "alerte classifier+autoencoder:WebAttack": 5.35,
+    "alerte cep:DoS": 5.7
+  },
+  "alert_count": 11
+}

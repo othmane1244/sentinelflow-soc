@@ -1,0 +1,56 @@
+[recovery_jobmanager] série 163, 1000 msg/s pendant 150 s, 1709 flux modèles (replay.parquet)
+[recovery_jobmanager] injection terminée : 150000 messages en 150.0 s (1000 msg/s), erreurs producteur : 0
+{
+  "label": "recovery_jobmanager",
+  "run": 163,
+  "target_rate": 1000,
+  "duration_s": 150,
+  "produced": 150000,
+  "producer_errors": 0,
+  "achieved_input_rate": 1000.0,
+  "normalized_unique": 150000,
+  "duplicates": 55162,
+  "duplicate_alerts_in_kafka": 3679,
+  "order_violations_per_ip": 0,
+  "ips_on_several_partitions": 0,
+  "es_events_indexed": {
+    "count": 150000,
+    "expected_unique": 150000,
+    "duplicates_in_es": 0
+  },
+  "loss_pct": 0.0,
+  "output_rate_avg_steady": 1001.0,
+  "output_rate_max": 9931,
+  "peak_backlog_msgs": 15038,
+  "drained_at_s": 150.0,
+  "drain_after_injection_s": 0.0,
+  "event_latency_s": {
+    "p50": 0.203,
+    "p95": 9.502,
+    "p99": 15.261,
+    "max": 17.582
+  },
+  "alerts": 10459,
+  "alert_latency_s": {
+    "p50": 0.363,
+    "p95": 4.226,
+    "p99": 25.507,
+    "max": 31.777
+  },
+  "alert_types": {
+    "classifier:BruteForce": 1491,
+    "classifier:DoS": 1487,
+    "classifier:WebAttack": 1479,
+    "classifier:DDoS": 1478,
+    "classifier:Bot": 1316,
+    "classifier:PortScan": 969,
+    "classifier+autoencoder:WebAttack": 408,
+    "autoencoder:Anomaly": 371,
+    "classifier+autoencoder:DoS": 316,
+    "classifier+autoencoder:PortScan": 308
+  },
+  "ml_alerts_unique": 10459,
+  "ml_alert_keys": 10459,
+  "ml_alerts_max_per_key": 1,
+  "alerts_per_1000_events": 69.73
+}

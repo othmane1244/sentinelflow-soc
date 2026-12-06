@@ -1,0 +1,98 @@
+{
+  "run": 98,
+  "passed": 13,
+  "total": 13,
+  "latency_s": {
+    "min": 0.05,
+    "median": 2.49,
+    "max": 4.75
+  },
+  "checks": [
+    {
+      "check": "R1 BruteForce (10.99.98.10)",
+      "ok": true,
+      "latency_s": 2.63,
+      "severity": "high"
+    },
+    {
+      "check": "R2 AccountCompromise (10.99.98.10)",
+      "ok": true,
+      "latency_s": 2.53,
+      "severity": "critical"
+    },
+    {
+      "check": "R5 WebAttack (10.99.98.11)",
+      "ok": true,
+      "latency_s": 0.05,
+      "severity": "high"
+    },
+    {
+      "check": "R5 WebAttack (10.99.98.12)",
+      "ok": true,
+      "latency_s": 0.15,
+      "severity": "high"
+    },
+    {
+      "check": "R3 PortScan (10.99.98.13)",
+      "ok": true,
+      "latency_s": 2.49,
+      "severity": "medium"
+    },
+    {
+      "check": "R4 ScanThenExploit (10.99.98.13)",
+      "ok": true,
+      "latency_s": 0.18,
+      "severity": "critical"
+    },
+    {
+      "check": "R6 DoS (10.99.98.14)",
+      "ok": true,
+      "latency_s": 4.75,
+      "severity": "high"
+    },
+    {
+      "check": "EF-05 événements normalisés (r1r2 : 26 attendus)",
+      "ok": true,
+      "value": 26
+    },
+    {
+      "check": "EF-05 schéma commun respecté",
+      "ok": true,
+      "value": []
+    },
+    {
+      "check": "EF-06 2 messages illisibles en dead-letter",
+      "ok": true,
+      "value": [
+        "ParseError: flux non JSON : Expecting property name enclosed in double quotes",
+        "ParseError: ligne access.log non reconnue"
+      ]
+    },
+    {
+      "check": "EF-07 features par IP (auth_failed = 25, ratio > 0,9)",
+      "ok": true,
+      "value": {
+        "auth_failed": 25,
+        "auth_fail_ratio": 0.9615384615384616,
+        "window_start": "2026-12-05T16:32:00"
+      }
+    },
+    {
+      "check": "EF-12 alertes R1 + R2 regroupées en un incident",
+      "ok": true,
+      "value": {
+        "count": 2,
+        "types": {
+          "AccountCompromise": 1,
+          "BruteForce": 1
+        },
+        "severity": "critical"
+      }
+    },
+    {
+      "check": "API : un incident par IP de test",
+      "ok": true,
+      "value": 5
+    }
+  ]
+}

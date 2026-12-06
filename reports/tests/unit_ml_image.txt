@@ -1,0 +1,78 @@
+# Tests unitaires — image ml (Python 3.11.9)
+test_closed_filter (test_api.ApiTest.test_closed_filter) ... skipped 'fastapi / httpx / aiokafka absents'
+test_failed_background_task_is_restarted_and_reported (test_api.ApiTest.test_failed_background_task_is_restarted_and_reported) ... skipped 'fastapi / httpx / aiokafka absents'
+test_health (test_api.ApiTest.test_health) ... skipped 'fastapi / httpx / aiokafka absents'
+test_incident_listing_and_grouping (test_api.ApiTest.test_incident_listing_and_grouping) ... skipped 'fastapi / httpx / aiokafka absents'
+test_ip_prefix_filter (test_api.ApiTest.test_ip_prefix_filter) ... skipped 'fastapi / httpx / aiokafka absents'
+test_patch_status (test_api.ApiTest.test_patch_status) ... skipped 'fastapi / httpx / aiokafka absents'
+test_stats_and_metrics (test_api.ApiTest.test_stats_and_metrics) ... skipped 'fastapi / httpx / aiokafka absents'
+test_websocket_snapshot (test_api.ApiTest.test_websocket_snapshot) ... skipped 'fastapi / httpx / aiokafka absents'
+test_clean_and_protocol (test_common.FeaturesTest.test_clean_and_protocol) ... ok
+test_label_mapping (test_common.FeaturesTest.test_label_mapping) ... ok
+test_parse_iso_variants (test_common.FeaturesTest.test_parse_iso_variants) ... ok
+test_deterministic_event_id (test_common.FlowParserTest.test_deterministic_event_id) ... ok
+test_empty_and_unknown_topic (test_common.FlowParserTest.test_empty_and_unknown_topic) ... ok
+test_flow_with_invalid_ip_is_rejected (test_common.FlowParserTest.test_flow_with_invalid_ip_is_rejected) ... ok
+test_flow_wrapped_by_filebeat (test_common.FlowParserTest.test_flow_wrapped_by_filebeat) ... ok
+test_replay_flow (test_common.FlowParserTest.test_replay_flow) ... ok
+test_bump_and_ids (test_common.SeverityTest.test_bump_and_ids) ... ok
+test_table_of_section_8 (test_common.SeverityTest.test_table_of_section_8) ... ok
+test_benign_and_scanner (test_common.SignatureTest.test_benign_and_scanner) ... ok
+test_sqli (test_common.SignatureTest.test_sqli) ... ok
+test_xss (test_common.SignatureTest.test_xss) ... ok
+test_accepted_bsd_syslog (test_common.SshParserTest.test_accepted_bsd_syslog) ... ok
+test_bsd_year_rollover (test_common.SshParserTest.test_bsd_year_rollover) ... ok
+test_failed_password_iso_syslog (test_common.SshParserTest.test_failed_password_iso_syslog) ... ok
+test_irrelevant_sshd_line_is_skipped (test_common.SshParserTest.test_irrelevant_sshd_line_is_skipped) ... ok
+test_other_program_is_skipped (test_common.SshParserTest.test_other_program_is_skipped) ... ok
+test_combined_log_with_decoded_sqli (test_common.WebParserTest.test_combined_log_with_decoded_sqli) ... ok
+test_garbage_goes_to_dead_letter (test_common.WebParserTest.test_garbage_goes_to_dead_letter) ... ok
+test_malformed_request_line_is_kept (test_common.WebParserTest.test_malformed_request_line_is_kept) ... ok
+test_after_5_minutes_new_incident (test_incidents.IncidentStoreTest.test_after_5_minutes_new_incident) ... ok
+test_closed_incident_does_not_absorb (test_incidents.IncidentStoreTest.test_closed_incident_does_not_absorb) ... ok
+test_dedup_memory_is_bounded (test_incidents.IncidentStoreTest.test_dedup_memory_is_bounded) ... ok
+test_duplicate_after_close_is_still_ignored (test_incidents.IncidentStoreTest.test_duplicate_after_close_is_still_ignored) ... ok
+test_duplicate_alert_is_ignored (test_incidents.IncidentStoreTest.test_duplicate_alert_is_ignored) ... ok
+test_listing_puts_critical_first (test_incidents.IncidentStoreTest.test_listing_puts_critical_first) ... ok
+test_same_ip_within_5_minutes_is_grouped (test_incidents.IncidentStoreTest.test_same_ip_within_5_minutes_is_grouped) ... ok
+test_two_detectors_raise_severity (test_incidents.IncidentStoreTest.test_two_detectors_raise_severity) ... ok
+test_attack_with_anomaly_is_critical (test_inference.DetectorTest.test_attack_with_anomaly_is_critical) ... ok
+test_corrupt_metadata_keeps_previous_models (test_inference.DetectorTest.test_corrupt_metadata_keeps_previous_models) ... rechargement des modèles impossible, l'ancienne version reste active
+Traceback (most recent call last):
+  File "/w/common/cyberstream_common/inference.py", line 82, in maybe_reload
+    self._try_load()
+  File "/w/common/cyberstream_common/inference.py", line 45, in _try_load
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/json/decoder.py", line 353, in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ^^^^^^^^^^^^^^^^^^^^^^
+json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+ok
+test_hot_reload_on_new_version (test_inference.DetectorTest.test_hot_reload_on_new_version) ... ok
+test_inference_latency (test_inference.DetectorTest.test_inference_latency) ... 
+  inférence classifieur + autoencodeur : 19 µs / flux
+ok
+test_missing_and_bad_values_are_zeroed (test_inference.DetectorTest.test_missing_and_bad_values_are_zeroed) ... ok
+test_no_models_returns_none (test_inference.DetectorTest.test_no_models_returns_none) ... ok
+test_normal_flow_gives_no_alert (test_inference.DetectorTest.test_normal_flow_gives_no_alert) ... ok
+test_idle_flow_is_exported (test_services.FlowSessionPatchTest.test_idle_flow_is_exported) ... skipped 'cicflowmeter absent (image flowmeter)'
+test_convert_csv_row (test_services.FlowShipperTest.test_convert_csv_row) ... ok
+test_converted_flow_is_accepted_by_parser (test_services.FlowShipperTest.test_converted_flow_is_accepted_by_parser) ... ok
+test_kafka_codecs_available (test_services.IndexerTest.test_kafka_codecs_available)
+Un lot lz4 dans un topic ne doit pas arrêter l'indexeur ni l'API. ... skipped 'httpx / aiokafka absents'
+test_routing_and_ids (test_services.IndexerTest.test_routing_and_ids) ... skipped 'httpx / aiokafka absents'
+test_counts_are_exact_beyond_200k (test_services.StatsTest.test_counts_are_exact_beyond_200k)
+L'ancienne file de 200 000 entrées plafonnait le compte de la dernière heure. ... skipped 'prometheus_client absent'
+test_snapshot (test_services.StatsTest.test_snapshot) ... skipped 'prometheus_client absent'
+
+----------------------------------------------------------------------
+Ran 51 tests in 0.989s
+
+OK (skipped=13)

@@ -1,0 +1,65 @@
+== train_xgb
+Classes : ['Normal', 'DoS', 'DDoS', 'PortScan', 'BruteForce', 'WebAttack', 'Bot']
+[0]	validation_0-mlogloss:1.69618
+[50]	validation_0-mlogloss:0.29392
+[100]	validation_0-mlogloss:0.27000
+[121]	validation_0-mlogloss:0.27293
+Test : macro-F1 = 0.8576, F1 pondéré = 0.8852
+ONNX vérifié (écart max 4.8e-07), 13 µs par flux
+models/classifier.onnx et models/metadata.json mis à jour
+== train_autoencoder
+4,197 flux Normal pour l'entraînement, 20 features
+époque  1  train 0.76441  val R² -9.2711
+époque  2  train 0.75232  val R² -8.6499
+époque  3  train 0.74232  val R² -8.1208
+époque  4  train 0.73381  val R² -7.6729
+époque  5  train 0.72683  val R² -7.2679
+époque  6  train 0.72063  val R² -6.8794
+époque  7  train 0.71530  val R² -6.4938
+époque  8  train 0.71013  val R² -6.0946
+époque  9  train 0.70509  val R² -5.6820
+époque 10  train 0.70027  val R² -5.2607
+époque 11  train 0.69551  val R² -4.8365
+époque 12  train 0.69059  val R² -4.4156
+époque 13  train 0.68540  val R² -4.0022
+époque 14  train 0.68039  val R² -3.6107
+époque 15  train 0.67503  val R² -3.2436
+époque 16  train 0.66989  val R² -2.9172
+époque 17  train 0.66443  val R² -2.6311
+époque 18  train 0.65888  val R² -2.3931
+époque 19  train 0.65320  val R² -2.2032
+époque 20  train 0.64718  val R² -2.0538
+époque 21  train 0.64152  val R² -1.9483
+époque 22  train 0.63550  val R² -1.8872
+époque 23  train 0.62957  val R² -1.8582
+époque 24  train 0.62343  val R² -1.8494
+époque 25  train 0.61722  val R² -1.8654
+époque 26  train 0.61133  val R² -1.8872
+époque 27  train 0.60525  val R² -1.9034
+époque 28  train 0.59891  val R² -1.9183
+époque 29  train 0.59277  val R² -1.9142
+moteur : scikit-learn 1.5.1 (PyTorch absent)
+AUC 0.7141 | FPR 0.556% | rappel attaques 3.457% | rappel Bot (zéro-day) 2.963%
+ONNX vérifié (écart max 1.0e-06), 7 µs par flux
+models/autoencoder.onnx et models/metadata.json mis à jour
+== train_baselines
+Random Forest...
+MLP scikit-learn (PyTorch absent)...
+/usr/local/lib/python3.11/site-packages/sklearn/neural_network/_multilayer_perceptron.py:690: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (15) reached and the optimization hasn't converged yet.
+  warnings.warn(
+Random Forest: macro-F1 0.8534
+MLP: macro-F1 0.5229
+| Modèle | Macro-F1 | F1 pondéré | Inférence (µs/flux) |
+|---|---|---|---|
+| XGBoost | 0.8576 | 0.8852 | 13 |
+| Random Forest | 0.8534 | 0.8827 | 15418 |
+| MLP | 0.5229 | 0.6355 | 67 |
+
+F1 par classe :
+
+| Modèle | Normal | DoS | DDoS | PortScan | BruteForce | WebAttack | Bot |
+|---|---|---|---|---|---|---|---|
+| XGBoost | 0.919 | 0.792 | 0.818 | 0.989 | 0.699 | 0.833 | 0.953 |
+| Random Forest | 0.919 | 0.781 | 0.815 | 1.000 | 0.689 | 0.830 | 0.940 |
+| MLP | 0.775 | 0.204 | 0.590 | 0.430 | 0.441 | 0.570 | 0.650 |
+

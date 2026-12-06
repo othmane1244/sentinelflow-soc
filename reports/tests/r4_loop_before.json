@@ -1,0 +1,76 @@
+{
+  "run": 157,
+  "passed": 7,
+  "total": 8,
+  "checks": [
+    {
+      "ip": "10.96.157.1",
+      "scan": "classifier@0.6",
+      "web": "classifier@0.95",
+      "expected_r4": false,
+      "got_r4": false,
+      "latency_s": null,
+      "ok": true
+    },
+    {
+      "ip": "10.96.157.2",
+      "scan": "classifier@0.6",
+      "web": "cep@1.0",
+      "expected_r4": false,
+      "got_r4": false,
+      "latency_s": null,
+      "ok": true
+    },
+    {
+      "ip": "10.96.157.3",
+      "scan": "cep@1.0",
+      "web": "classifier@0.99",
+      "expected_r4": false,
+      "got_r4": false,
+      "latency_s": null,
+      "ok": true
+    },
+    {
+      "ip": "10.96.157.4",
+      "scan": "cep@1.0",
+      "web": "cep@1.0",
+      "expected_r4": true,
+      "got_r4": true,
+      "latency_s": 0.04,
+      "ok": true
+    },
+    {
+      "ip": "10.96.157.5",
+      "scan": "classifier@0.97",
+      "web": "cep@1.0",
+      "expected_r4": true,
+      "got_r4": true,
+      "latency_s": 0.04,
+      "ok": true
+    },
+    {
+      "ip": "10.96.157.6",
+      "scan": "ScanThenExploit réinjectée",
+      "web": "cep@1.0",
+      "expected_r4": false,
+      "got_r4": false,
+      "ok": true
+    },
+    {
+      "ip": "10.96.157.7",
+      "scan": "5 × R3",
+      "web": "5 × R5",
+      "expected_r4": 1,
+      "got_r4": 5,
+      "ok": false
+    },
+    {
+      "ip": "10.96.157.*",
+      "scan": "-",
+      "web": "-",
+      "expected_r4": "aucune autre alerte",
+      "got_r4": [],
+      "ok": true
+    }
+  ]
+}

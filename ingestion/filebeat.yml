@@ -1,0 +1,49 @@
+# Filebeat : logs de la cible et flux CICFlowMeter -> topics Kafka bruts (EF-01, EF-04)
+# Chaque événement part en JSON (enveloppe Filebeat) ; la ligne d'origine est dans « message ».
+
+filebeat.inputs:
+  - type: filestream
+    id: ssh-auth
+    paths: ["/logs/ssh/auth.log"]
+    fields: {topic: raw-ssh, dst_ip: 172.30.0.10, dst_port: 22}
+    prospector.scanner.check_interval: 1s
+    backoff.init: 100ms
+    backoff.max: 500ms
+
+  - type: filestream
+    id: web-access
+    paths: ["/logs/web/access.log"]
+    fields: {topic: raw-web, dst_ip: 172.30.0.11, dst_port: 80}
+    prospector.scanner.check_interval: 1s
+    backoff.init: 100ms
+    backoff.max: 500ms
+
+  - type: filestream
+    id: netflow
+    paths: ["/logs/flows/flows.jsonl"]
+    fields: {topic: raw-netflow}
+    prospector.scanner.check_interval: 1s
+    backoff.init: 100ms
+    backoff.max: 500ms
+
+# Latence avant débit : la file mémoire publie sans attendre de lot complet.
+queue.mem:
+  events: 4096
+  flush.min_events: 512
+  flush.timeout: 0s
+
+output.kafka:
+  hosts: ["kafka:9092"]
+  topic: "%{[fields.topic]}"
+  partition.round_robin:
+    reachable_only: false
+  required_acks: 1
+  compression: none
+  max_message_bytes: 1000000
+
+processors:
+  - drop_fields:
+      fields: ["agent", "ecs", "host", "input", "log.offset"]
+      ignore_missing: true
+
+logging.level: warning

@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: cyberstream
+    folder: CyberStream
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

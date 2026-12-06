@@ -1,0 +1,63 @@
+# Tests unitaires — hôte (Python 3.14.0)
+test_clean_and_protocol (test_common.FeaturesTest.test_clean_and_protocol) ... ok
+test_label_mapping (test_common.FeaturesTest.test_label_mapping) ... ok
+test_parse_iso_variants (test_common.FeaturesTest.test_parse_iso_variants) ... ok
+test_deterministic_event_id (test_common.FlowParserTest.test_deterministic_event_id) ... ok
+test_empty_and_unknown_topic (test_common.FlowParserTest.test_empty_and_unknown_topic) ... ok
+test_flow_with_invalid_ip_is_rejected (test_common.FlowParserTest.test_flow_with_invalid_ip_is_rejected) ... ok
+test_flow_wrapped_by_filebeat (test_common.FlowParserTest.test_flow_wrapped_by_filebeat) ... ok
+test_replay_flow (test_common.FlowParserTest.test_replay_flow) ... ok
+test_bump_and_ids (test_common.SeverityTest.test_bump_and_ids) ... ok
+test_table_of_section_8 (test_common.SeverityTest.test_table_of_section_8) ... ok
+test_benign_and_scanner (test_common.SignatureTest.test_benign_and_scanner) ... ok
+test_sqli (test_common.SignatureTest.test_sqli) ... ok
+test_xss (test_common.SignatureTest.test_xss) ... ok
+test_accepted_bsd_syslog (test_common.SshParserTest.test_accepted_bsd_syslog) ... ok
+test_bsd_year_rollover (test_common.SshParserTest.test_bsd_year_rollover) ... ok
+test_failed_password_iso_syslog (test_common.SshParserTest.test_failed_password_iso_syslog) ... ok
+test_irrelevant_sshd_line_is_skipped (test_common.SshParserTest.test_irrelevant_sshd_line_is_skipped) ... ok
+test_other_program_is_skipped (test_common.SshParserTest.test_other_program_is_skipped) ... ok
+test_combined_log_with_decoded_sqli (test_common.WebParserTest.test_combined_log_with_decoded_sqli) ... ok
+test_garbage_goes_to_dead_letter (test_common.WebParserTest.test_garbage_goes_to_dead_letter) ... ok
+test_malformed_request_line_is_kept (test_common.WebParserTest.test_malformed_request_line_is_kept) ... ok
+test_after_5_minutes_new_incident (test_incidents.IncidentStoreTest.test_after_5_minutes_new_incident) ... ok
+test_closed_incident_does_not_absorb (test_incidents.IncidentStoreTest.test_closed_incident_does_not_absorb) ... ok
+test_duplicate_alert_is_ignored (test_incidents.IncidentStoreTest.test_duplicate_alert_is_ignored) ... ok
+test_listing_puts_critical_first (test_incidents.IncidentStoreTest.test_listing_puts_critical_first) ... ok
+test_same_ip_within_5_minutes_is_grouped (test_incidents.IncidentStoreTest.test_same_ip_within_5_minutes_is_grouped) ... ok
+test_two_detectors_raise_severity (test_incidents.IncidentStoreTest.test_two_detectors_raise_severity) ... ok
+test_attack_with_anomaly_is_critical (test_inference.DetectorTest.test_attack_with_anomaly_is_critical) ... skipped 'numpy / onnx / onnxruntime absents'
+test_corrupt_metadata_keeps_previous_models (test_inference.DetectorTest.test_corrupt_metadata_keeps_previous_models) ... skipped 'numpy / onnx / onnxruntime absents'
+test_hot_reload_on_new_version (test_inference.DetectorTest.test_hot_reload_on_new_version) ... skipped 'numpy / onnx / onnxruntime absents'
+test_inference_latency (test_inference.DetectorTest.test_inference_latency) ... skipped 'numpy / onnx / onnxruntime absents'
+test_missing_and_bad_values_are_zeroed (test_inference.DetectorTest.test_missing_and_bad_values_are_zeroed) ... skipped 'numpy / onnx / onnxruntime absents'
+test_no_models_returns_none (test_inference.DetectorTest.test_no_models_returns_none) ... skipped 'numpy / onnx / onnxruntime absents'
+test_normal_flow_gives_no_alert (test_inference.DetectorTest.test_normal_flow_gives_no_alert) ... skipped 'numpy / onnx / onnxruntime absents'
+test_convert_csv_row (test_services.FlowShipperTest.test_convert_csv_row) ... ok
+test_converted_flow_is_accepted_by_parser (test_services.FlowShipperTest.test_converted_flow_is_accepted_by_parser) ... ok
+test_routing_and_ids (test_services.IndexerTest.test_routing_and_ids) ... skipped 'httpx / aiokafka absents'
+test_snapshot (test_services.StatsTest.test_snapshot) ... ok
+
+----------------------------------------------------------------------
+Ran 38 tests in 0.458s
+
+OK (skipped=8)
+
+Name                                      Stmts   Miss  Cover   Missing
+-----------------------------------------------------------------------
+api\app\__init__.py                           0      0   100%
+api\app\incidents.py                         94      4    96%   139, 152-154
+api\app\indexer.py                           88     88     0%   15-184
+api\app\main.py                             133    133     0%   10-194
+api\app\stats.py                             56      2    96%   30, 59
+common\cyberstream_common\__init__.py         1      0   100%
+common\cyberstream_common\features.py        39      1    97%   135
+common\cyberstream_common\inference.py      101    101     0%   12-135
+common\cyberstream_common\mitre.py            9      2    78%   27, 32
+common\cyberstream_common\parsers.py        143     13    91%   114-115, 133, 137, 169-170, 207, 210, 214-215, 249-250, 252
+common\cyberstream_common\schema.py          44      5    89%   52, 65-66, 90, 92
+common\cyberstream_common\severity.py        33      5    85%   35, 40-43
+common\cyberstream_common\signatures.py      20      0   100%
+ingestion\netflow\flow_shipper.py            77     39    49%   67-88, 92-105, 109-115, 119
+-----------------------------------------------------------------------
+TOTAL                                       838    393    53%

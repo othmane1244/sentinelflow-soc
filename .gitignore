@@ -1,0 +1,52 @@
+# Secrets et configuration locale (ENF-08) : seul .env.example est versionné
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
+
+# Données brutes et transformées (CIC-IDS2017 ~ 1 Go, à télécharger : voir data/README.md)
+data/*
+!data/README.md
+*.parquet
+*.csv.gz
+*.zip
+
+# Modèles : seule la version publiée (models/metadata.json + ses fichiers ONNX) est versionnée
+models/staging/
+models/*.tmp
+models/metadata.previous.json
+models/classifier.onnx
+models/autoencoder.onnx
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Node / console
+console/node_modules/
+console/dist/
+
+# Outils locaux
+.claude/settings.local.json
+.idea/
+.vscode/
+graphify-out/
+
+# Journaux : ignorés, sauf les preuves de test citées dans reports/tests/RAPPORT_TESTS.md
+*.log
+!reports/tests/*.log
+
+# Divers
+.DS_Store
+Thumbs.db

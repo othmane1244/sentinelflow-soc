@@ -1,0 +1,20 @@
+{
+  "run": 198,
+  "path": "raw-web -> normalize -> CEP R5 -> alerts -> API -> WebSocket",
+  "probe_every_s": 2.0,
+  "phases": [
+    {
+      "background_rate_target": 5000,
+      "background_rate_sent": 4998.0,
+      "probes": 15,
+      "received": 15,
+      "lost": 0,
+      "p50_s": 0.099,
+      "p95_s": 0.182,
+      "max_s": 0.208,
+      "mean_s": 0.108
+    }
+  ],
+  "objective": "latence < 5 s (cahier des charges)",
+  "ok": true
+}

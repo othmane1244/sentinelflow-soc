@@ -1,0 +1,596 @@
+# CyberStream AI — détection de cyberattaques en temps réel (Kafka + Flink + ML)
+#
+#   docker compose up -d                       # tout ce que COMPOSE_PROFILES active (voir .env)
+#   docker compose --profile replay up replay  # rejeu de CIC-IDS2017
+#   docker compose run --rm ml python ml/prepare_dataset.py
+#
+# Budget mémoire (ENF-06) : les services permanents déclarent ~11,8 Go de limites au total.
+
+name: cyberstream
+
+x-flink-properties: &flink-properties
+  FLINK_PROPERTIES: |
+    jobmanager.rpc.address: flink-jobmanager
+    rest.address: flink-jobmanager
+    taskmanager.numberOfTaskSlots: ${FLINK_TASK_SLOTS:-6}
+    jobmanager.memory.process.size: 896m
+    taskmanager.memory.process.size: 2560m
+    taskmanager.memory.managed.fraction: 0.4
+    # Mémoire directe des tâches (0 par défaut) : les lecteurs Kafka en consomment pendant un
+    # rattrapage. Sans elle, la reprise après une panne du JobManager tombait en
+    # « OutOfMemoryError: Direct buffer memory » (test de récupération P0.4).
+    taskmanager.memory.task.off-heap.size: 256m
+    env.java.opts.taskmanager: -Djdk.nio.maxCachedBufferSize=262144
+    state.backend.type: hashmap
+    state.checkpoints.dir: file:///opt/flink/checkpoints
+    execution.checkpointing.externalized-checkpoint-retention: RETAIN_ON_CANCELLATION
+    # 3 checkpoints gardés : si le dernier est tronqué (arrêt brutal), on reprend du précédent
+    state.checkpoints.num-retained: 3
+    restart-strategy.type: fixed-delay
+    restart-strategy.fixed-delay.attempts: 1000
+    restart-strategy.fixed-delay.delay: 10 s
+    metrics.reporter.prom.factory.class: org.apache.flink.metrics.prometheus.PrometheusReporterFactory
+    metrics.reporter.prom.port: 9249
+    python.executable: python3
+    python.client.executable: python3
+
+# Comptes et secrets de l'API (P1.4, P2.4) : valeurs dans .env, jamais dans le dépôt
+x-soc-auth-env: &soc-auth-env
+  SOC_TOKEN_SECRET: ${SOC_TOKEN_SECRET:-}
+  SOC_ANALYST_USER: ${SOC_ANALYST_USER:-analyste}
+  SOC_ANALYST_PASSWORD: ${SOC_ANALYST_PASSWORD:-}
+  SOC_VIEWER_USER: ${SOC_VIEWER_USER:-lecteur}
+  SOC_VIEWER_PASSWORD: ${SOC_VIEWER_PASSWORD:-}
+  SOC_RESPONSE_SECRET: ${SOC_RESPONSE_SECRET:-}
+
+x-flink-job-env: &flink-job-env
+  KAFKA_BOOTSTRAP: kafka:9092
+  FLINK_PARALLELISM: ${FLINK_PARALLELISM:-2}
+  CHECKPOINT_INTERVAL_MS: ${CHECKPOINT_INTERVAL_MS:-30000}
+  WATERMARK_DELAY_S: ${WATERMARK_DELAY_S:-2}
+  SINK_DELIVERY_GUARANTEE: ${SINK_DELIVERY_GUARANTEE:-at-least-once}
+  MODELS_DIR: /opt/cyberstream/models
+  R1_FAILED: ${R1_FAILED:-20}
+  R2_FAILED: ${R2_FAILED:-20}
+  R3_PORTS: ${R3_PORTS:-50}
+  R6_REQUESTS: ${R6_REQUESTS:-1000}
+  R4_ML_MIN_SCORE: ${R4_ML_MIN_SCORE:-0.9}
+  ML_DEDUP_STATE_TTL: ${ML_DEDUP_STATE_TTL:-3 min}
+
+services:
+  # ===========================================================================
+  # Ingestion
+  # ===========================================================================
+  kafka:
+    image: apache/kafka:3.7.1
+    hostname: kafka
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:9094:9094"   # accès depuis l'hôte (scripts, rejeu hors Docker)
+    environment:
+      CLUSTER_ID: "q1Sh-9_ISia_zwGINzRvyQ"
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:9094
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:9094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_NUM_PARTITIONS: 3
+      KAFKA_HEAP_OPTS: "-Xms512m -Xmx512m"
+      # Par défaut l'image écrit dans /tmp/kraft-combined-logs, DANS le conteneur : une
+      # recréation (changement de configuration) effaçait tous les topics, journal des
+      # statuts compris (constaté). Les journaux vont dans un volume nommé.
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 20s
+    mem_limit: 1g
+    restart: unless-stopped
+    networks: [backend]
+
+  kafka-init:
+    image: apache/kafka:3.7.1
+    depends_on:
+      kafka:
+        condition: service_healthy
+    entrypoint: ["/bin/bash", "/scripts/create_topics.sh"]
+    environment:
+      KAFKA_BOOTSTRAP: kafka:9092
+    volumes:
+      - ./ingestion/create_topics.sh:/scripts/create_topics.sh:ro
+    mem_limit: 512m
+    restart: "no"
+    networks: [backend]
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:v0.7.2
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:8080:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: cyberstream
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+    depends_on:
+      kafka:
+        condition: service_healthy
+    mem_limit: 384m
+    restart: unless-stopped
+    networks: [backend]
+
+  # ===========================================================================
+  # Traitement (Flink)
+  # ===========================================================================
+  flink-jobmanager:
+    build:
+      context: .
+      dockerfile: flink-jobs/Dockerfile
+    image: cyberstream/flink:1.18.1
+    command: jobmanager
+    # Sans haute disponibilité, un arrêt PROPRE du JobManager suspend les jobs et Flink
+    # efface alors leurs checkpoints : le watchdog ne pouvait reprendre que depuis un
+    # checkpoint plus ancien (constaté). Un arrêt brutal les conserve, et le JobManager
+    # n'a rien à sauvegarder lui-même : `docker compose stop/up` l'arrête donc par SIGKILL.
+    stop_signal: SIGKILL
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:8081:8081"
+    environment:
+      <<: *flink-properties
+    volumes:
+      - flink-checkpoints:/opt/flink/checkpoints
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8081/overview > /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    mem_limit: 1g
+    restart: unless-stopped
+    networks: [backend]
+
+  flink-taskmanager:
+    build:
+      context: .
+      dockerfile: flink-jobs/Dockerfile
+    image: cyberstream/flink:1.18.1
+    command: taskmanager
+    depends_on:
+      flink-jobmanager:
+        condition: service_healthy
+    environment:
+      <<: *flink-properties
+      MODELS_DIR: /opt/cyberstream/models
+    volumes:
+      - flink-checkpoints:/opt/flink/checkpoints
+      - ./models:/opt/cyberstream/models:ro
+    mem_limit: 3g
+    restart: unless-stopped
+    networks: [backend]
+
+  # Soumet les 3 jobs (idempotent : un job déjà en cours n'est pas resoumis)
+  flink-submit:
+    build:
+      context: .
+      dockerfile: flink-jobs/Dockerfile
+    image: cyberstream/flink:1.18.1
+    depends_on:
+      flink-jobmanager:
+        condition: service_healthy
+      flink-taskmanager:
+        condition: service_started
+      kafka-init:
+        condition: service_completed_successfully
+    entrypoint: ["/bin/bash", "/opt/cyberstream/flink-jobs/submit.sh"]
+    environment:
+      <<: [*flink-properties, *flink-job-env]
+    volumes:
+      - ./models:/opt/cyberstream/models:ro
+      - flink-checkpoints:/opt/flink/checkpoints    # identifiants des jobs, pour la reprise
+    mem_limit: 1g
+    restart: "no"
+    networks: [backend]
+
+  # Reprise automatique : resoumet un job disparu (redémarrage du JobManager, sans HA)
+  # depuis son dernier checkpoint. Pour déployer une nouvelle version d'un job :
+  # docker compose build flink-jobmanager && docker compose up -d flink-watchdog,
+  # puis annuler le job dans l'interface Flink : il revient avec le nouveau code et son état.
+  flink-watchdog:
+    image: cyberstream/flink:1.18.1
+    depends_on:
+      flink-submit:
+        condition: service_completed_successfully
+    entrypoint: ["/bin/bash", "/opt/cyberstream/flink-jobs/submit.sh", "--watch"]
+    environment:
+      <<: [*flink-properties, *flink-job-env]
+      WATCH_INTERVAL: "10"
+    volumes:
+      - ./models:/opt/cyberstream/models:ro
+      - flink-checkpoints:/opt/flink/checkpoints
+    mem_limit: 768m
+    restart: unless-stopped
+    networks: [backend]
+
+  # ===========================================================================
+  # Visualisation : API + console SOC
+  # ===========================================================================
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    image: cyberstream/api:0.1
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:8000:8000"
+    environment:
+      <<: *soc-auth-env
+      KAFKA_BOOTSTRAP: kafka:9092
+      ES_URL: http://elasticsearch:9200
+      # Limite les arènes malloc de glibc (une par thread par défaut) : sans cela le pic
+      # mémoire de la relecture du topic alerts au démarrage n'est jamais rendu.
+      MALLOC_ARENA_MAX: "2"
+      SOC_CORS_ORIGINS: ${SOC_CORS_ORIGINS:-http://localhost:3000}
+      THREAT_INTEL_DIR: /opt/cyberstream/threat-intel
+      ASSETS_FILE: /opt/cyberstream/config/assets.json
+    volumes:
+      - ./config/threat-intel:/opt/cyberstream/threat-intel:ro
+      - ./config/assets.json:/opt/cyberstream/config/assets.json:ro
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    mem_limit: 384m
+    restart: unless-stopped
+    networks: [backend]
+
+  # Réponse semi-automatique (P2.4) : exécute les blocages APPROUVÉS par un analyste
+  # (événements signés du topic response-actions) via les pare-feu side-car du labo.
+  responder:
+    image: cyberstream/api:0.1
+    command: ["python", "-m", "app.responder"]
+    environment:
+      KAFKA_BOOTSTRAP: kafka:9092
+      SOC_RESPONSE_SECRET: ${SOC_RESPONSE_SECRET:-}
+      SOC_FIREWALL_ASSETS: "172.30.0.10,172.30.0.11"
+      BLOCKLIST_DIR: /blocklist
+    volumes:
+      - response-blocklist:/blocklist
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    mem_limit: 128m
+    restart: unless-stopped
+    networks: [backend]
+
+  console:
+    build:
+      context: console
+    image: cyberstream/console:0.1
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:3000:80"
+    depends_on:
+      - api
+    mem_limit: 64m
+    restart: unless-stopped
+    networks: [backend]
+
+  # ===========================================================================
+  # Stockage (profil « storage »)
+  # ===========================================================================
+  elasticsearch:
+    profiles: [storage]
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.14.3
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms1g -Xmx1g"
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:9200:9200"
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:9200/_cluster/health | grep -qv '\"status\":\"red\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 30s
+    mem_limit: 2g
+    restart: unless-stopped
+    networks: [backend]
+
+  indexer:
+    profiles: [storage]
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    image: cyberstream/api:0.1
+    command: ["python", "-m", "app.indexer"]
+    environment:
+      KAFKA_BOOTSTRAP: kafka:9092
+      ES_URL: http://elasticsearch:9200
+    depends_on:
+      api:
+        condition: service_started
+      elasticsearch:
+        condition: service_healthy
+    mem_limit: 256m
+    restart: unless-stopped
+    networks: [backend]
+
+  kibana:
+    profiles: [storage]
+    image: docker.elastic.co/kibana/kibana:8.14.3
+    environment:
+      ELASTICSEARCH_HOSTS: '["http://elasticsearch:9200"]'
+      NODE_OPTIONS: "--max-old-space-size=700"
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:5601:5601"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    mem_limit: 1g
+    restart: unless-stopped
+    networks: [backend]
+
+  kibana-setup:
+    profiles: [storage]
+    image: curlimages/curl:8.8.0
+    entrypoint: ["/bin/sh", "/setup/kibana_setup.sh"]
+    volumes:
+      - ./monitoring/kibana/kibana_setup.sh:/setup/kibana_setup.sh:ro
+    depends_on:
+      - kibana
+    restart: "no"
+    networks: [backend]
+
+  # ===========================================================================
+  # Supervision (profil « monitoring »)
+  # ===========================================================================
+  prometheus:
+    profiles: [monitoring]
+    image: prom/prometheus:v2.53.0
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    mem_limit: 512m
+    restart: unless-stopped
+    networks: [backend]
+
+  grafana:
+    profiles: [monitoring]
+    image: grafana/grafana:11.1.0
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+    mem_limit: 256m
+    restart: unless-stopped
+    networks: [backend]
+
+  kafka-exporter:
+    profiles: [monitoring]
+    image: danielqsj/kafka-exporter:v1.7.0
+    command: ["--kafka.server=kafka:9092"]
+    depends_on:
+      kafka:
+        condition: service_healthy
+    mem_limit: 128m
+    restart: unless-stopped
+    networks: [backend]
+
+  cadvisor:
+    profiles: [monitoring]
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    privileged: true
+    command: ["--docker_only=true", "--housekeeping_interval=10s"]
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    mem_limit: 200m
+    restart: unless-stopped
+    networks: [backend]
+
+  # ===========================================================================
+  # Laboratoire d'attaque (profil « lab ») — réseau isolé, sans Internet (ENF-07)
+  # ===========================================================================
+  ssh-target:
+    profiles: [lab]
+    build: lab/target
+    image: cyberstream/lab-ssh-target:0.1
+    hostname: ssh-target
+    environment:
+      LAB_SSH_PASSWORD: ${LAB_SSH_PASSWORD:-sunshine}
+    volumes:
+      - ssh-logs:/var/log/ssh
+    mem_limit: 256m
+    restart: unless-stopped
+    networks:
+      lab:
+        ipv4_address: 172.30.0.10
+
+  dvwa:
+    profiles: [lab]
+    image: vulnerables/web-dvwa:latest
+    hostname: dvwa
+    volumes:
+      - web-logs:/var/log/apache2
+    mem_limit: 384m
+    restart: unless-stopped
+    networks:
+      lab:
+        ipv4_address: 172.30.0.11
+
+  # Pare-feu side-car (P2.4) : même espace réseau que la cible, seul à avoir NET_ADMIN.
+  fw-ssh:
+    profiles: [lab]
+    build: lab/firewall
+    image: cyberstream/lab-firewall:0.1
+    network_mode: "service:ssh-target"
+    cap_add: [NET_ADMIN]
+    environment:
+      ASSET_IP: 172.30.0.10
+    volumes:
+      - response-blocklist:/blocklist
+    mem_limit: 32m
+    restart: unless-stopped
+
+  fw-web:
+    profiles: [lab]
+    image: cyberstream/lab-firewall:0.1
+    network_mode: "service:dvwa"
+    cap_add: [NET_ADMIN]
+    environment:
+      ASSET_IP: 172.30.0.11
+    volumes:
+      - response-blocklist:/blocklist
+    mem_limit: 32m
+    restart: unless-stopped
+
+  attacker:
+    profiles: [lab]
+    build: lab/attacker
+    image: cyberstream/lab-attacker:0.1
+    hostname: attacker
+    cap_add: [NET_RAW, NET_ADMIN]
+    volumes:
+      - ./lab/scripts:/scripts:ro
+    mem_limit: 384m
+    restart: unless-stopped
+    networks:
+      lab:
+        ipv4_address: 172.30.0.66
+
+  # Trafic légitime : fait aussi avancer les watermarks quand l'attaquant se tait
+  benign:
+    profiles: [lab]
+    build: lab/attacker
+    image: cyberstream/lab-attacker:0.1
+    hostname: employee
+    command: ["/bin/bash", "/scripts/benign_traffic.sh"]
+    environment:
+      LAB_SSH_PASSWORD: ${LAB_SSH_PASSWORD:-sunshine}
+    volumes:
+      - ./lab/scripts:/scripts:ro
+    depends_on: [attacker, ssh-target, dvwa]
+    mem_limit: 128m
+    restart: unless-stopped
+    networks:
+      lab:
+        ipv4_address: 172.30.0.20
+
+  # CICFlowMeter dans l'espace réseau de l'attaquant : voit tout le trafic d'attaque
+  flowmeter:
+    profiles: [lab]
+    build: ingestion/netflow
+    image: cyberstream/flowmeter:0.1
+    network_mode: "service:attacker"
+    cap_add: [NET_RAW, NET_ADMIN]
+    environment:
+      FLOW_IFACE: eth0
+    volumes:
+      - flow-data:/flows
+    depends_on: [attacker]
+    mem_limit: 256m
+    restart: unless-stopped
+
+  filebeat:
+    profiles: [lab]
+    image: docker.elastic.co/beats/filebeat:8.14.3
+    user: root
+    command: ["filebeat", "-e", "--strict.perms=false"]
+    volumes:
+      - ./ingestion/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - ssh-logs:/logs/ssh:ro
+      - web-logs:/logs/web:ro
+      - flow-data:/logs/flows:ro
+      - filebeat-data:/usr/share/filebeat/data
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    mem_limit: 256m
+    restart: unless-stopped
+    networks: [backend]
+
+  # ===========================================================================
+  # Outils à la demande
+  # ===========================================================================
+  replay:
+    profiles: [replay]
+    build:
+      context: .
+      dockerfile: ingestion/replay/Dockerfile
+    image: cyberstream/replay:0.1
+    command: ["python", "replay_producer.py", "--file", "/data/processed/replay.parquet", "--speed", "${REPLAY_SPEED:-50}"]
+    environment:
+      KAFKA_BOOTSTRAP: kafka:9092
+    volumes:
+      - ./data:/data:ro
+    mem_limit: 768m
+    networks: [backend]
+
+  ml:
+    profiles: [tools]
+    build:
+      context: .
+      dockerfile: ml/Dockerfile
+      args:
+        WITH_TORCH: ${ML_WITH_TORCH:-1}
+    image: cyberstream/ml:0.1
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    mem_limit: 10g
+    networks: [backend]
+
+  # Tests d'intégration / charge (réutilise l'image replay : confluent-kafka + pandas)
+  tester:
+    profiles: [tests]
+    image: cyberstream/replay:0.1
+    working_dir: /workspace
+    environment:
+      KAFKA_BOOTSTRAP: kafka:9092
+      API_URL: http://api:8000
+      PYTHONPATH: /workspace/tests/integration
+      SOC_ANALYST_USER: ${SOC_ANALYST_USER:-analyste}
+      SOC_ANALYST_PASSWORD: ${SOC_ANALYST_PASSWORD:-}
+    volumes:
+      - .:/workspace
+    mem_limit: 1g
+    networks: [backend]
+
+volumes:
+  kafka-data:
+  flink-checkpoints:
+  response-blocklist:
+  es-data:
+  ssh-logs:
+  web-logs:
+  flow-data:
+  filebeat-data:
+
+networks:
+  backend:
+    name: cyberstream-backend
+  lab:
+    name: cyberstream-lab
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24

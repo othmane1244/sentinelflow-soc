@@ -1,0 +1,2 @@
+172.30.0.66 critical 137 alertes {'BruteForce': 4, 'AccountCompromise': 2, 'WebAttack': 131} ['cep']
+172.30.0.66 high 1 alertes {'BruteForce': 1} ['cep']

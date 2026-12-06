@@ -1,0 +1,83 @@
+# Tests unitaires — image api (Python 3.11.9)
+test_closed_filter (test_api.ApiTest.test_closed_filter) ... /usr/local/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+  import multipart
+/usr/local/lib/python3.11/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+  [], typing.ContextManager[anyio.abc.BlockingPortal]
+2026-12-05 18:07:22,068 INFO httpx: HTTP Request: PATCH http://testserver/api/incidents/e5f014854324 "HTTP/1.1 200 OK"
+2026-12-05 18:07:22,069 INFO httpx: HTTP Request: GET http://testserver/api/incidents?closed=false "HTTP/1.1 200 OK"
+2026-12-05 18:07:22,071 INFO httpx: HTTP Request: GET http://testserver/api/incidents?closed=true "HTTP/1.1 200 OK"
+ok
+test_failed_background_task_is_restarted_and_reported (test_api.ApiTest.test_failed_background_task_is_restarted_and_reported) ... 2026-12-05 18:07:22,071 ERROR cyberstream.api: tâche consume_alerts arrêtée, relance dans 0 s
+Traceback (most recent call last):
+  File "/w/api/app/main.py", line 129, in supervised
+    await task_fn()
+  File "/w/tests/test_api.py", line 82, in consume_alerts
+    raise RuntimeError("UnsupportedCodecError: lz4")
+RuntimeError: UnsupportedCodecError: lz4
+2026-12-05 18:07:22,085 INFO httpx: HTTP Request: GET http://testserver/api/health "HTTP/1.1 503 Service Unavailable"
+2026-12-05 18:07:22,086 INFO httpx: HTTP Request: GET http://testserver/api/health "HTTP/1.1 200 OK"
+ok
+test_health (test_api.ApiTest.test_health) ... 2026-12-05 18:07:22,088 INFO httpx: HTTP Request: GET http://testserver/api/health "HTTP/1.1 200 OK"
+ok
+test_incident_listing_and_grouping (test_api.ApiTest.test_incident_listing_and_grouping) ... 2026-12-05 18:07:22,090 INFO httpx: HTTP Request: GET http://testserver/api/incidents "HTTP/1.1 200 OK"
+ok
+test_ip_prefix_filter (test_api.ApiTest.test_ip_prefix_filter) ... 2026-12-05 18:07:22,092 INFO httpx: HTTP Request: GET http://testserver/api/incidents?limit=2&ip=10.99. "HTTP/1.1 200 OK"
+ok
+test_patch_status (test_api.ApiTest.test_patch_status) ... 2026-12-05 18:07:22,093 INFO httpx: HTTP Request: PATCH http://testserver/api/incidents/13bd6c26438b "HTTP/1.1 200 OK"
+2026-12-05 18:07:22,095 INFO httpx: HTTP Request: PATCH http://testserver/api/incidents/13bd6c26438b "HTTP/1.1 400 Bad Request"
+2026-12-05 18:07:22,096 INFO httpx: HTTP Request: PATCH http://testserver/api/incidents/nope "HTTP/1.1 404 Not Found"
+ok
+test_stats_and_metrics (test_api.ApiTest.test_stats_and_metrics) ... 2026-12-05 18:07:22,098 INFO httpx: HTTP Request: GET http://testserver/api/stats "HTTP/1.1 200 OK"
+2026-12-05 18:07:22,099 INFO httpx: HTTP Request: GET http://testserver/metrics "HTTP/1.1 200 OK"
+ok
+test_websocket_snapshot (test_api.ApiTest.test_websocket_snapshot) ... ok
+test_clean_and_protocol (test_common.FeaturesTest.test_clean_and_protocol) ... ok
+test_label_mapping (test_common.FeaturesTest.test_label_mapping) ... ok
+test_parse_iso_variants (test_common.FeaturesTest.test_parse_iso_variants) ... ok
+test_deterministic_event_id (test_common.FlowParserTest.test_deterministic_event_id) ... ok
+test_empty_and_unknown_topic (test_common.FlowParserTest.test_empty_and_unknown_topic) ... ok
+test_flow_with_invalid_ip_is_rejected (test_common.FlowParserTest.test_flow_with_invalid_ip_is_rejected) ... ok
+test_flow_wrapped_by_filebeat (test_common.FlowParserTest.test_flow_wrapped_by_filebeat) ... ok
+test_replay_flow (test_common.FlowParserTest.test_replay_flow) ... ok
+test_bump_and_ids (test_common.SeverityTest.test_bump_and_ids) ... ok
+test_table_of_section_8 (test_common.SeverityTest.test_table_of_section_8) ... ok
+test_benign_and_scanner (test_common.SignatureTest.test_benign_and_scanner) ... ok
+test_sqli (test_common.SignatureTest.test_sqli) ... ok
+test_xss (test_common.SignatureTest.test_xss) ... ok
+test_accepted_bsd_syslog (test_common.SshParserTest.test_accepted_bsd_syslog) ... ok
+test_bsd_year_rollover (test_common.SshParserTest.test_bsd_year_rollover) ... ok
+test_failed_password_iso_syslog (test_common.SshParserTest.test_failed_password_iso_syslog) ... ok
+test_irrelevant_sshd_line_is_skipped (test_common.SshParserTest.test_irrelevant_sshd_line_is_skipped) ... ok
+test_other_program_is_skipped (test_common.SshParserTest.test_other_program_is_skipped) ... ok
+test_combined_log_with_decoded_sqli (test_common.WebParserTest.test_combined_log_with_decoded_sqli) ... ok
+test_garbage_goes_to_dead_letter (test_common.WebParserTest.test_garbage_goes_to_dead_letter) ... ok
+test_malformed_request_line_is_kept (test_common.WebParserTest.test_malformed_request_line_is_kept) ... ok
+test_after_5_minutes_new_incident (test_incidents.IncidentStoreTest.test_after_5_minutes_new_incident) ... ok
+test_closed_incident_does_not_absorb (test_incidents.IncidentStoreTest.test_closed_incident_does_not_absorb) ... ok
+test_dedup_memory_is_bounded (test_incidents.IncidentStoreTest.test_dedup_memory_is_bounded) ... ok
+test_duplicate_after_close_is_still_ignored (test_incidents.IncidentStoreTest.test_duplicate_after_close_is_still_ignored) ... ok
+test_duplicate_alert_is_ignored (test_incidents.IncidentStoreTest.test_duplicate_alert_is_ignored) ... ok
+test_listing_puts_critical_first (test_incidents.IncidentStoreTest.test_listing_puts_critical_first) ... ok
+test_same_ip_within_5_minutes_is_grouped (test_incidents.IncidentStoreTest.test_same_ip_within_5_minutes_is_grouped) ... ok
+test_two_detectors_raise_severity (test_incidents.IncidentStoreTest.test_two_detectors_raise_severity) ... ok
+test_attack_with_anomaly_is_critical (test_inference.DetectorTest.test_attack_with_anomaly_is_critical) ... skipped 'numpy / onnx / onnxruntime absents'
+test_corrupt_metadata_keeps_previous_models (test_inference.DetectorTest.test_corrupt_metadata_keeps_previous_models) ... skipped 'numpy / onnx / onnxruntime absents'
+test_hot_reload_on_new_version (test_inference.DetectorTest.test_hot_reload_on_new_version) ... skipped 'numpy / onnx / onnxruntime absents'
+test_inference_latency (test_inference.DetectorTest.test_inference_latency) ... skipped 'numpy / onnx / onnxruntime absents'
+test_missing_and_bad_values_are_zeroed (test_inference.DetectorTest.test_missing_and_bad_values_are_zeroed) ... skipped 'numpy / onnx / onnxruntime absents'
+test_no_models_returns_none (test_inference.DetectorTest.test_no_models_returns_none) ... skipped 'numpy / onnx / onnxruntime absents'
+test_normal_flow_gives_no_alert (test_inference.DetectorTest.test_normal_flow_gives_no_alert) ... skipped 'numpy / onnx / onnxruntime absents'
+test_idle_flow_is_exported (test_services.FlowSessionPatchTest.test_idle_flow_is_exported) ... skipped 'cicflowmeter absent (image flowmeter)'
+test_convert_csv_row (test_services.FlowShipperTest.test_convert_csv_row) ... ok
+test_converted_flow_is_accepted_by_parser (test_services.FlowShipperTest.test_converted_flow_is_accepted_by_parser) ... ok
+test_kafka_codecs_available (test_services.IndexerTest.test_kafka_codecs_available)
+Un lot lz4 dans un topic ne doit pas arrêter l'indexeur ni l'API. ... ok
+test_routing_and_ids (test_services.IndexerTest.test_routing_and_ids) ... ok
+test_counts_are_exact_beyond_200k (test_services.StatsTest.test_counts_are_exact_beyond_200k)
+L'ancienne file de 200 000 entrées plafonnait le compte de la dernière heure. ... ok
+test_snapshot (test_services.StatsTest.test_snapshot) ... ok
+
+----------------------------------------------------------------------
+Ran 51 tests in 2.406s
+
+OK (skipped=8)

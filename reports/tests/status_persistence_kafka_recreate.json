@@ -1,0 +1,103 @@
+{
+  "passed": 2,
+  "total": 2,
+  "health": {
+    "status": "ok",
+    "incidents": 134,
+    "clients": 0,
+    "task_errors": {},
+    "replay_done": true,
+    "status_events_replayed": 3,
+    "status_orphans": 0,
+    "response_enabled": true,
+    "unsigned_actions_ignored": 1
+  },
+  "checks": [
+    {
+      "ip": "10.95.122.1",
+      "ok": true,
+      "before": [
+        [
+          "1ddbfe2a5e0a",
+          "resolved",
+          1,
+          [
+            [
+              "new",
+              "in_progress",
+              "prise en charge"
+            ],
+            [
+              "in_progress",
+              "resolved",
+              "IP bloquée"
+            ]
+          ]
+        ],
+        [
+          "31c455c58536",
+          "new",
+          1,
+          []
+        ]
+      ],
+      "after": [
+        [
+          "1ddbfe2a5e0a",
+          "resolved",
+          1,
+          [
+            [
+              "new",
+              "in_progress",
+              "prise en charge"
+            ],
+            [
+              "in_progress",
+              "resolved",
+              "IP bloquée"
+            ]
+          ]
+        ],
+        [
+          "31c455c58536",
+          "new",
+          1,
+          []
+        ]
+      ]
+    },
+    {
+      "ip": "10.95.122.2",
+      "ok": true,
+      "before": [
+        [
+          "40dd6017b8be",
+          "false_positive",
+          1,
+          [
+            [
+              "new",
+              "false_positive",
+              "scanner interne"
+            ]
+          ]
+        ]
+      ],
+      "after": [
+        [
+          "40dd6017b8be",
+          "false_positive",
+          1,
+          [
+            [
+              "new",
+              "false_positive",
+              "scanner interne"
+            ]
+          ]
+        ]
+      ]
+    }
+  ]
+}

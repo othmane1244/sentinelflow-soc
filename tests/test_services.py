@@ -80,6 +80,63 @@ class FlowSessionPatchTest(unittest.TestCase):
         self.assertEqual(fs.EXPIRED_UPDATE, shipper.IDLE_S)
 
 
+@unittest.skipUnless(HAS_CIC, "cicflowmeter absent (image flowmeter)")
+class JavaFeaturesPatchTest(unittest.TestCase):
+    """Les flux exportés suivent CICFlowMeter Java (cic_java.py), comme CIC-IDS2017."""
+
+    @staticmethod
+    def frame(src, dst, sport, dport, flags, t, **tcp_options):
+        from scapy.layers.inet import IP, TCP
+        from scapy.layers.l2 import Ether
+
+        built = (Ether(src="02:00:00:00:00:01", dst="02:00:00:00:00:02") / IP(src=src, dst=dst)
+                 / TCP(sport=sport, dport=dport, flags=flags, **tcp_options))
+        packet = Ether(bytes(built))          # champs calculés : ihl, len, dataofs
+        packet.time = t
+        return packet
+
+    def setUp(self):
+        self.shipper = load_flow_shipper()
+
+    def test_scan_probe_has_dataset_values(self):
+        self.shipper.patch_java_features()
+        from cicflowmeter.features.context import PacketDirection
+        from cicflowmeter.flow import Flow
+
+        syn = self.frame("172.30.0.66", "172.30.0.10", 40000, 22, "S", 100.0, options=[("MSS", 1460)])
+        rst = self.frame("172.30.0.10", "172.30.0.66", 22, 40000, "RA", 100.000128)
+        flow = Flow(syn, PacketDirection.FORWARD)
+        flow.add_packet(syn, PacketDirection.FORWARD)
+        flow.add_packet(rst, PacketDirection.REVERSE)
+        data = flow.get_data()
+        # valeurs des 70 flux PortScan de CIC-IDS2017 dont la sonde n'a que l'option MSS
+        self.assertEqual((data["totlen_fwd_pkts"], data["totlen_bwd_pkts"]), (2, 6))
+        self.assertEqual((data["fwd_header_len"], data["bwd_header_len"]), (24, 20))
+        self.assertAlmostEqual(data["pkt_len_mean"], 10 / 3, places=3)
+        self.assertAlmostEqual(data["pkt_len_std"], 2.309, places=3)
+        self.assertAlmostEqual(data["flow_duration"], 128, places=0)
+
+    def test_flow_is_closed_on_first_fin(self):
+        from types import SimpleNamespace
+
+        self.shipper.patch_flow_session()
+        import cicflowmeter.flow_session as fs
+
+        written = []
+        session = fs.FlowSession.__new__(fs.FlowSession)
+        session.output_mode, session.flows, session.packets_count = "csv", {}, 0
+        session.output_writer = SimpleNamespace(write=written.append)
+        a, b = ("172.30.0.66", 41000), ("172.30.0.10", 22)
+        for src, dst, flags, t in ((a, b, "S", 1.0), (b, a, "SA", 1.001), (a, b, "FA", 1.002)):
+            session.on_packet_received(self.frame(src[0], dst[0], src[1], dst[1], flags, t))
+        self.assertEqual(len(written), 1)                     # exporté sur le FIN, sans attendre
+        self.assertEqual((written[0]["tot_fwd_pkts"], written[0]["tot_bwd_pkts"]), (2, 1))
+        self.assertEqual(session.flows, {})
+        # FIN de l'autre côté : nouveau flux, qui n'est pas fermé (CICFlowMeter fait pareil)
+        session.on_packet_received(self.frame(b[0], a[0], b[1], a[1], "FA", 1.003))
+        self.assertEqual((len(written), len(session.flows)), (1, 1))
+
+
 @unittest.skipUnless(HAS_PROM, "prometheus_client absent")
 class StatsTest(unittest.TestCase):
     def test_snapshot(self):

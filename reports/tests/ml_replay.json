@@ -1,26 +1,26 @@
 {
-  "run": 144,
-  "models_version": "20261206-012023",
+  "run": 165,
+  "models_version": "20261206-015107",
   "thresholds": {
     "attack_low": 0.6,
     "attack_high": 0.9,
     "class_low": {
-      "DoS": 0.96316,
-      "DDoS": 0.877438,
-      "PortScan": 0.758893,
-      "BruteForce": 0.922873,
+      "DoS": 0.91306,
+      "DDoS": 0.902636,
+      "PortScan": 0.618962,
+      "BruteForce": 0.924025,
       "WebAttack": 0.6,
-      "Bot": 0.6
+      "Bot": 0.60165
     },
     "class_high": {
-      "DoS": 0.98337,
-      "DDoS": 0.963195,
+      "DoS": 0.981943,
+      "DDoS": 0.95075,
       "PortScan": 0.9,
-      "BruteForce": 0.922873,
+      "BruteForce": 0.924025,
       "WebAttack": 0.9,
       "Bot": 0.9
     },
-    "ae_threshold": 0.6338639175295879
+    "ae_threshold": 0.749360520422466
   },
   "flows": 210,
   "agreement": 210,
@@ -28,9 +28,9 @@
   "per_class": {
     "Bot": {
       "flows": 30,
-      "alerted": 24,
-      "right_type": 24,
-      "expected_alerted": 24
+      "alerted": 18,
+      "right_type": 18,
+      "expected_alerted": 18
     },
     "BruteForce": {
       "flows": 30,
@@ -46,9 +46,9 @@
     },
     "DoS": {
       "flows": 30,
-      "alerted": 25,
-      "right_type": 24,
-      "expected_alerted": 25
+      "alerted": 27,
+      "right_type": 26,
+      "expected_alerted": 27
     },
     "Normal": {
       "flows": 30,

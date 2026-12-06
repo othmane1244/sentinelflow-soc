@@ -13,12 +13,12 @@
   "cahier": {
     "attack_low": 0.6,
     "attack_high": 0.9,
-    "ae_threshold": 0.23923877373337743,
+    "ae_threshold": 0.28048977613449094,
     "rates": {
       "Bot": {
         "flows": 201,
-        "alert_rate": 0.801,
-        "high_or_critical": 0.1393
+        "alert_rate": 0.72139,
+        "high_or_critical": 0.0995
       },
       "BruteForce": {
         "flows": 1281,
@@ -28,17 +28,17 @@
       "DDoS": {
         "flows": 17922,
         "alert_rate": 0.99905,
-        "high_or_critical": 0.99855
+        "high_or_critical": 0.99849
       },
       "DoS": {
         "flows": 27125,
-        "alert_rate": 0.98783,
-        "high_or_critical": 0.98496
+        "alert_rate": 0.98831,
+        "high_or_critical": 0.98507
       },
       "Normal": {
         "flows": 260758,
-        "alert_rate": 0.01088,
-        "high_or_critical": 0.00035
+        "alert_rate": 0.01071,
+        "high_or_critical": 0.00034
       },
       "PortScan": {
         "flows": 275,
@@ -53,13 +53,13 @@
     }
   },
   "global": {
-    "attack_low": 0.83346,
-    "attack_high": 0.979709,
-    "ae_threshold": 0.6338639175295879,
+    "attack_low": 0.833053,
+    "attack_high": 0.979609,
+    "ae_threshold": 0.749360520422466,
     "rates": {
       "Bot": {
         "flows": 201,
-        "alert_rate": 0.28358,
+        "alert_rate": 0.26866,
         "high_or_critical": 0.0
       },
       "BruteForce": {
@@ -69,17 +69,17 @@
       },
       "DDoS": {
         "flows": 17922,
-        "alert_rate": 0.99872,
-        "high_or_critical": 0.99492
+        "alert_rate": 0.99883,
+        "high_or_critical": 0.99498
       },
       "DoS": {
         "flows": 27125,
-        "alert_rate": 0.98547,
-        "high_or_critical": 0.97065
+        "alert_rate": 0.9868,
+        "high_or_critical": 0.97113
       },
       "Normal": {
         "flows": 260758,
-        "alert_rate": 0.001,
+        "alert_rate": 0.00099,
         "high_or_critical": 9e-05
       },
       "PortScan": {
@@ -90,34 +90,34 @@
       "WebAttack": {
         "flows": 302,
         "alert_rate": 0.9404,
-        "high_or_critical": 0.93046
+        "high_or_critical": 0.93377
       }
     }
   },
   "par_classe": {
     "class_low": {
-      "DoS": 0.96316,
-      "DDoS": 0.877438,
-      "PortScan": 0.758893,
-      "BruteForce": 0.922873,
+      "DoS": 0.91306,
+      "DDoS": 0.902636,
+      "PortScan": 0.618962,
+      "BruteForce": 0.924025,
       "WebAttack": 0.6,
-      "Bot": 0.6
+      "Bot": 0.60165
     },
     "class_high": {
-      "DoS": 0.98337,
-      "DDoS": 0.963195,
+      "DoS": 0.981943,
+      "DDoS": 0.95075,
       "PortScan": 0.9,
-      "BruteForce": 0.922873,
+      "BruteForce": 0.924025,
       "WebAttack": 0.9,
       "Bot": 0.9
     },
-    "ae_threshold": 0.6338639175295879,
+    "ae_threshold": 0.749360520422466,
     "ae_percentile": 99.9498,
     "rates": {
       "Bot": {
         "flows": 201,
-        "alert_rate": 0.801,
-        "high_or_critical": 0.1393
+        "alert_rate": 0.72139,
+        "high_or_critical": 0.0995
       },
       "BruteForce": {
         "flows": 1281,
@@ -126,18 +126,18 @@
       },
       "DDoS": {
         "flows": 17922,
-        "alert_rate": 0.99866,
-        "high_or_critical": 0.99704
+        "alert_rate": 0.99849,
+        "high_or_critical": 0.9976
       },
       "DoS": {
         "flows": 27125,
-        "alert_rate": 0.98234,
-        "high_or_critical": 0.96807
+        "alert_rate": 0.9857,
+        "high_or_critical": 0.96907
       },
       "Normal": {
         "flows": 260758,
         "alert_rate": 0.001,
-        "high_or_critical": 0.0001
+        "high_or_critical": 8e-05
       },
       "PortScan": {
         "flows": 275,

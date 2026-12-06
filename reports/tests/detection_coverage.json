@@ -1,16 +1,17 @@
 {
-  "run": 185,
+  "run": 18,
   "observed_s": 186,
   "false_positives": {
     "lab_benign_and_targets": {},
     "replayed_normal": {
       "flows": 6000,
       "alerts": {
-        "autoencoder:Anomaly": 3,
-        "classifier:WebAttack": 1,
-        "classifier:PortScan": 1
+        "classifier:DoS": 3,
+        "classifier:DDoS": 2,
+        "classifier:PortScan": 1,
+        "classifier:Bot": 1
       },
-      "alerts_per_1000_flows": 0.83
+      "alerts_per_1000_flows": 1.17
     }
   },
   "scenarios": [

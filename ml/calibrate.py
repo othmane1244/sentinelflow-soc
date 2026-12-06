@@ -39,7 +39,7 @@ import numpy as np
 from common_ml import MODELS, REPORTS, load_split, save_json, set_seed, update_metadata
 from cyberstream_common.inference import Detector
 from cyberstream_common.severity import ATTACK_HIGH, ATTACK_LOW
-from scoring import batch_scores, decisions
+from scoring import batch_scores, decisions, scorable_mask
 
 OUT = REPORTS / "ml"
 
@@ -134,13 +134,14 @@ def main() -> int:
     labels = val["label"].to_numpy()
     pred_idx, prob, err = batch_scores(det, val)
     pred = np.asarray(det.classes)[pred_idx]
+    ok = scorable_mask(val)                  # durée nulle : jamais alerté (inference.scorable)
     normal = labels == "Normal"
     n_normal = int(normal.sum())
     attack_classes = [c for c in det.classes if c != "Normal"]
 
     # --- seuils par classe (déployés)
-    fp_scores = {c: prob[normal & (pred == c)] for c in attack_classes}
-    tp_scores = {c: prob[(labels == c) & (pred == c)] for c in attack_classes}
+    fp_scores = {c: prob[ok & normal & (pred == c)] for c in attack_classes}
+    tp_scores = {c: prob[ok & (labels == c) & (pred == c)] for c in attack_classes}
     n_true = {c: int((labels == c).sum()) for c in attack_classes}
     class_low, ok_low = per_class_thresholds(fp_scores, tp_scores, n_true,
                                              int(np.floor(args.budget_low * n_normal)), ATTACK_LOW)
@@ -149,21 +150,21 @@ def main() -> int:
     class_high = {c: max(class_high[c], class_low[c]) for c in attack_classes}
 
     # --- seuil global au même budget (comparaison)
-    attack_on_normal = prob[normal & (pred != "Normal")]
+    attack_on_normal = prob[ok & normal & (pred != "Normal")]
     g_low, _ = smallest_threshold(attack_on_normal, n_normal, args.budget_low, ATTACK_LOW)
     g_high, _ = smallest_threshold(attack_on_normal, n_normal, args.budget_high, ATTACK_HIGH)
     g_high = max(g_high, g_low)
 
     # --- autoencodeur
-    q = float(np.quantile(err[normal], 1 - args.budget_ae)) if n_normal else ae_p99
+    q = float(np.quantile(err[ok & normal], 1 - args.budget_ae)) if n_normal else ae_p99
     ae_threshold = max(ae_p99, q)
-    ae_percentile = round(float((err[normal] <= ae_threshold).mean() * 100), 4)
+    ae_percentile = round(float((err[ok & normal] <= ae_threshold).mean() * 100), 4)
 
     variants = {
-        "cahier": decisions(det.classes, pred_idx, prob, err, ae_p99, ATTACK_LOW, ATTACK_HIGH),
-        "global": decisions(det.classes, pred_idx, prob, err, ae_threshold, g_low, g_high),
+        "cahier": decisions(det.classes, pred_idx, prob, err, ae_p99, ATTACK_LOW, ATTACK_HIGH, scorable=ok),
+        "global": decisions(det.classes, pred_idx, prob, err, ae_threshold, g_low, g_high, scorable=ok),
         "par_classe": decisions(det.classes, pred_idx, prob, err, ae_threshold, ATTACK_LOW, ATTACK_HIGH,
-                                class_low, class_high),
+                                class_low, class_high, scorable=ok),
     }
     result = {
         "split": "validation",

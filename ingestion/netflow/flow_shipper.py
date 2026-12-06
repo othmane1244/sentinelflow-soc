@@ -9,6 +9,12 @@ cicflowmeter 0.1.9 ouvre son CSV sans jamais vider le tampon : les flux
 n'apparaîtraient que par paquets de ~8 Ko. On le lance donc dans ce processus
 en remplaçant sa méthode d'écriture par une version qui vide le fichier à
 chaque flux.
+
+Les features sont recalculées selon les conventions du CICFlowMeter Java qui a
+produit CIC-IDS2017 (cic_java.py) : charge utile au lieu de la trame, en-tête TCP,
+écarts-types d'échantillon, découpage des super-paquets TSO/GRO, etc. Comme dans
+CICFlowMeter, un flux TCP se termine sur son premier FIN : les paquets suivants
+(FIN de l'autre côté, dernier ACK) ouvrent un nouveau flux.
 """
 from __future__ import annotations
 
@@ -20,6 +26,10 @@ import threading
 import time
 from datetime import datetime, timezone
 from typing import Optional
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)  # cic_java.py est à côté de ce script
 
 IFACE = os.getenv("FLOW_IFACE", "eth0")
 OUT_DIR = os.getenv("FLOW_DIR", "/flows")
@@ -94,6 +104,39 @@ def follow_csv() -> None:
                 out.flush()
 
 
+def packet_info(packet, forward: bool):
+    """Paquet scapy -> cic_java.Pkt (longueurs lues dans les en-têtes IP et TCP/UDP)."""
+    from cic_java import Pkt
+
+    ip = packet["IP"]
+    if "TCP" in packet:
+        l4 = int(packet["TCP"].dataofs) * 4
+    elif "UDP" in packet:
+        l4 = 8
+    else:
+        l4 = 0
+    return Pkt(float(packet.time), forward, int(ip.len), int(ip.ihl) * 4, l4)
+
+
+def patch_java_features() -> None:
+    """Flow.get_data renvoie les features calculées comme CICFlowMeter Java (cic_java.py)."""
+    import cicflowmeter.flow as flow_module
+    from cic_java import java_features
+    from cicflowmeter.features.context import PacketDirection
+
+    original = flow_module.Flow.get_data
+    if getattr(original, "java_aligned", False):
+        return
+
+    def get_data(self) -> dict:
+        data = original(self)
+        data.update(java_features([packet_info(p, d == PacketDirection.FORWARD) for p, d in self.packets]))
+        return data
+
+    get_data.java_aligned = True
+    flow_module.Flow.get_data = get_data
+
+
 def patch_flow_session() -> None:
     """Rend cicflowmeter 0.1.9 utilisable en temps réel.
 
@@ -104,7 +147,9 @@ def patch_flow_session() -> None:
     durée, et un fil d'exécution déclenche le ramasse-miettes chaque seconde.
     """
     import cicflowmeter.flow_session as fs
+    from cicflowmeter.features.context import PacketDirection, get_packet_flow_key
 
+    patch_java_features()
     lock = threading.RLock()
     sessions: list = []
     fs.EXPIRED_UPDATE = IDLE_S  # au-delà, un paquet ouvre un nouveau flux
@@ -116,9 +161,31 @@ def patch_flow_session() -> None:
         original_init(self, *args, **kwargs)
         sessions.append(self)
 
+    def export(self, key) -> None:
+        flow = self.flows.pop(key)
+        try:
+            self.output_writer.write(flow.get_data())
+        except Exception as exc:  # noqa: BLE001 - un flux dégénéré ne doit pas arrêter la capture
+            print(f"flux ignoré : {exc}", flush=True)
+
+    def close_on_fin(self, packet) -> None:
+        """CICFlowMeter Java termine un flux TCP existant sur le paquet FIN (inclus)."""
+        for direction in (PacketDirection.FORWARD, PacketDirection.REVERSE):
+            try:
+                key = (get_packet_flow_key(packet, direction), 0)
+            except Exception:  # noqa: BLE001 - paquet sans ports
+                return
+            flow = self.flows.get(key)
+            if flow is not None and len(flow.packets) >= 2 and flow.packets[-1][0] is packet:
+                export(self, key)
+                return
+
     def receive(self, packet):
         with lock:
-            return original_receive(self, packet)
+            result = original_receive(self, packet)
+            if "TCP" in packet and "F" in str(packet["TCP"].flags):
+                close_on_fin(self, packet)
+            return result
 
     def garbage_collect(self, latest_time) -> None:
         with lock:
@@ -129,11 +196,7 @@ def patch_flow_session() -> None:
                 if (latest_time is not None and float(latest_time) - float(flow.latest_timestamp) < IDLE_S
                         and float(flow.duration) < ACTIVE_S):
                     continue
-                try:
-                    self.output_writer.write(flow.get_data())
-                except Exception as exc:  # noqa: BLE001 - un flux dégénéré ne doit pas arrêter la capture
-                    print(f"flux ignoré : {exc}", flush=True)
-                del self.flows[key]
+                export(self, key)
 
     fs.FlowSession.__init__ = init
     fs.FlowSession.on_packet_received = receive

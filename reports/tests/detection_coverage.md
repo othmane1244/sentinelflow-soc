@@ -1,9 +1,9 @@
-# Couverture de détection (série 185, 186 s d'observation)
+# Couverture de détection (série 18, 186 s d'observation)
 
 ## Faux positifs
 
 - Labo (générateur bénin 172.30.0.20 et cibles) : 0 alerte(s) 
-- Flux Normal rejoués : 6000 flux, 5 alerte(s) {'autoencoder:Anomaly': 3, 'classifier:WebAttack': 1, 'classifier:PortScan': 1}
+- Flux Normal rejoués : 6000 flux, 7 alerte(s) {'classifier:DoS': 3, 'classifier:DDoS': 2, 'classifier:PortScan': 1, 'classifier:Bot': 1}
 
 ## Scénarios
 

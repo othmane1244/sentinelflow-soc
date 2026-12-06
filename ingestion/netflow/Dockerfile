@@ -8,6 +8,6 @@ RUN apt-get update \
 # on_packet_received() et cicflowmeter 0.1.9 ne reçoit plus aucun paquet (sans erreur).
 RUN pip install --no-cache-dir cicflowmeter==0.1.9 scapy==2.5.0
 
-COPY flow_shipper.py /app/flow_shipper.py
+COPY flow_shipper.py cic_java.py /app/
 ENV PYTHONUNBUFFERED=1
 CMD ["python", "/app/flow_shipper.py"]

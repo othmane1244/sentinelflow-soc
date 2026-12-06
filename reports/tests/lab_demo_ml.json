@@ -1,0 +1,47 @@
+{
+  "scenario": "docker compose exec attacker bash /scripts/scenario_full.sh (nmap, sqlmap, curl XSS, hydra)",
+  "before_alignment": {
+    "run": "2026-12-06 01:30, modèles 20261206-012023, cicflowmeter 0.1.9 brut",
+    "alerts": {
+      "autoencoder:Anomaly:medium": 5,
+      "cep:AccountCompromise:critical": 1,
+      "cep:AuthFailures:low": 3,
+      "cep:BruteForce:high": 2,
+      "cep:PortScan:medium": 6,
+      "cep:ScanThenExploit:critical": 1,
+      "cep:WebAttack:high": 131
+    },
+    "offline_scoring": {
+      "scan_flows": 114,
+      "scan_flows_classified_portscan": 0,
+      "max_portscan_probability": 1.49e-06
+    }
+  },
+  "after_alignment": {
+    "run": "2026-12-06 01:55, modèles 20261206-015107, features cic_java.py",
+    "alerts": {
+      "cep:AccountCompromise:critical": 1,
+      "cep:AuthFailures:low": 3,
+      "cep:BruteForce:high": 2,
+      "cep:PortScan:medium": 6,
+      "cep:ScanThenExploit:critical": 1,
+      "cep:WebAttack:high": 131,
+      "classifier:PortScan:high": 1,
+      "classifier:PortScan:low": 1
+    },
+    "first_ml_portscan_before_r3_s": 6.4,
+    "offline_scoring": {
+      "scan": {
+        "PortScan": 73,
+        "zero_duration_not_scored": 115
+      },
+      "web_sqlmap_xss": {
+        "Normal": 365,
+        "PortScan": 1
+      },
+      "ssh_hydra": {
+        "Normal": 20
+      }
+    }
+  }
+}

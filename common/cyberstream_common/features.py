@@ -81,6 +81,23 @@ CIC2017_COLUMNS: dict[str, str] = {
 
 CANONICAL_FEATURES: list[str] = list(CIC2017_COLUMNS)
 
+# Features de CIC-IDS2017 que le labo ne peut pas reproduire : exclues du modèle par défaut
+# (ml/prepare_dataset.py). Les garder, c'est apprendre un artefact du dataset, que le
+# trafic réel ne présentera jamais.
+NOT_REPRODUCIBLE: dict[str, str] = {
+    "init_fwd_win_byts": "fenêtre TCP initiale, propre aux machines du réseau de capture (bug n° 20)",
+    "init_bwd_win_byts": "fenêtre TCP initiale, propre aux machines du réseau de capture (bug n° 20)",
+    # Compteurs de drapeaux du CICFlowMeter de 2017 : valeurs 0/1 sans lien avec les vrais
+    # drapeaux (sonde SYN suivie d'un RST : psh = 1, syn = rst = 0), bug n° 21
+    "fin_flag_cnt": "drapeaux TCP incohérents dans CIC-IDS2017 (bug n° 21)",
+    "syn_flag_cnt": "drapeaux TCP incohérents dans CIC-IDS2017 (bug n° 21)",
+    "rst_flag_cnt": "drapeaux TCP incohérents dans CIC-IDS2017 (bug n° 21)",
+    "psh_flag_cnt": "drapeaux TCP incohérents dans CIC-IDS2017 (bug n° 21)",
+    "ack_flag_cnt": "drapeaux TCP incohérents dans CIC-IDS2017 (bug n° 21)",
+    "urg_flag_cnt": "drapeaux TCP incohérents dans CIC-IDS2017 (bug n° 21)",
+    "fwd_psh_flags": "toujours égal à syn_flag_cnt dans CIC-IDS2017 (bug n° 21)",
+}
+
 # Colonnes de contexte des CSV « TrafficLabelling » de CIC-IDS2017
 CIC2017_META = {
     "src_ip": "Source IP",

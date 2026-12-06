@@ -79,6 +79,32 @@ du README), réglage des seuils, entraînement sur le vrai dataset, lot fédér�
   - Pourquoi le macro-F1 baisse alors que le F1 pondéré reste élevé (classes rares, taux de base).
   - Pourquoi l'on fixe un budget de faux positifs plutôt qu'un seuil.
 
+### 2026-12-06 · Labo aligné sur le CICFlowMeter de CIC-IDS2017 (Claude)
+
+- **Constat.** Pendant la démo, le classifieur classe les 114 flux du scan nmap du labo en
+  Normal (probabilité de PortScan inférieure à 1e-5).
+- **Diagnostic.** Le code de cicflowmeter 0.1.9 et les données de CIC-IDS2017 montrent que les
+  deux outils ne calculent pas les mêmes features.
+  - Tailles : trame entière contre charge utile. CICFlowMeter Java compte même le bourrage
+    Ethernet : 6 octets pour un RST.
+  - En-têtes : en-tête IP contre en-tête TCP avec options.
+  - Écarts-types : de population contre d'échantillon.
+  - Premier paquet compté deux fois dans les statistiques globales de CIC.
+  - Super-paquets TSO/GRO.
+  - Drapeaux TCP de CIC binaires et incohérents avec les vrais drapeaux.
+- **Correctif.**
+  - `ingestion/netflow/cic_java.py` recalcule les features selon les conventions Java.
+    Ses tests prennent pour valeurs attendues celles de flux réels du dataset.
+  - Le flowmeter termine un flux TCP sur son premier FIN, comme CICFlowMeter.
+  - Les 7 features de drapeaux sont retirées du modèle, puis tout est ré-entraîné.
+  - Les flux de durée nulle ne sont plus notés : ils sont absents du dataset, faute de débit
+    fini.
+- **À savoir expliquer.**
+  - Ce qu'est un décalage entre entraînement et production, et pourquoi de bons scores
+    hors ligne ne le révèlent pas.
+  - Pourquoi on reproduit un bug de l'outil d'origine (bourrage, premier paquet compté deux
+    fois) au lieu de le corriger.
+
 ## Parties réécrites ou vérifiées par l'équipe
 
 | Fichier / module | Membre | Vérification ou modification | Date |
@@ -101,3 +127,4 @@ Une ou deux réponses courtes par membre, dans ses propres mots :
 10. Pourquoi le JobManager est-il arrêté par SIGKILL ? Que perdait-on avec un arrêt propre ?
 11. Pourquoi une décision de blocage est-elle signée (HMAC) ? Que se passe-t-il si quelqu'un écrit directement dans le topic `response-actions` ?
 12. Pourquoi « alert(user) » n'est-il plus une attaque XSS, alors que « alert(1) » l'est ? Quel compromis cela représente-t-il ?
+13. Pourquoi le classifieur ne voyait-il pas le scan du labo alors qu'il détecte PortScan sur le test de CIC-IDS2017 ? Comment l'a-t-on prouvé, puis corrigé ?

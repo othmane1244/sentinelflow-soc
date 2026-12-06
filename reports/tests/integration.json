@@ -1,53 +1,53 @@
 {
-  "run": 119,
+  "run": 232,
   "passed": 13,
   "total": 13,
   "latency_s": {
-    "min": 0.18,
-    "median": 2.3,
-    "max": 4.67
+    "min": 0.1,
+    "median": 2.87,
+    "max": 6.57
   },
   "checks": [
     {
-      "check": "R1 BruteForce (10.99.119.10)",
+      "check": "R1 BruteForce (10.99.232.10)",
       "ok": true,
-      "latency_s": 2.75,
+      "latency_s": 2.87,
       "severity": "high"
     },
     {
-      "check": "R2 AccountCompromise (10.99.119.10)",
+      "check": "R2 AccountCompromise (10.99.232.10)",
       "ok": true,
-      "latency_s": 2.85,
+      "latency_s": 2.97,
       "severity": "critical"
     },
     {
-      "check": "R5 WebAttack (10.99.119.11)",
+      "check": "R5 WebAttack (10.99.232.11)",
       "ok": true,
-      "latency_s": 0.29,
+      "latency_s": 0.1,
       "severity": "high"
     },
     {
-      "check": "R5 WebAttack (10.99.119.12)",
+      "check": "R5 WebAttack (10.99.232.12)",
       "ok": true,
-      "latency_s": 0.18,
+      "latency_s": 0.2,
       "severity": "high"
     },
     {
-      "check": "R3 PortScan (10.99.119.13)",
+      "check": "R3 PortScan (10.99.232.13)",
       "ok": true,
-      "latency_s": 2.3,
+      "latency_s": 6.57,
       "severity": "medium"
     },
     {
-      "check": "R4 ScanThenExploit (10.99.119.13)",
+      "check": "R4 ScanThenExploit (10.99.232.13)",
       "ok": true,
-      "latency_s": 0.4,
+      "latency_s": 0.26,
       "severity": "critical"
     },
     {
-      "check": "R6 DoS (10.99.119.14)",
+      "check": "R6 DoS (10.99.232.14)",
       "ok": true,
-      "latency_s": 4.67,
+      "latency_s": 5.0,
       "severity": "high"
     },
     {
@@ -74,7 +74,7 @@
       "value": {
         "auth_failed": 25,
         "auth_fail_ratio": 0.9615384615384616,
-        "window_start": "2026-12-06T00:07:50"
+        "window_start": "2026-12-06T01:59:50"
       }
     },
     {

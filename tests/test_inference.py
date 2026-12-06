@@ -89,6 +89,19 @@ class DetectorTest(unittest.TestCase):
         write_models(self.dir, "v1")
         self.assertIsNone(Detector(str(self.dir)).detect("e1", {"flow_duration": 1.0}))
 
+    def test_zero_duration_flow_is_not_scored(self):
+        """Aucun flux de durée nulle dans CIC-IDS2017 préparé : le modèle ne les note pas."""
+        from cyberstream_common.inference import Detector, scorable
+
+        write_models(self.dir, "v1")
+        detector = Detector(str(self.dir))
+        self.assertIsNotNone(detector.detect("e1", {"flow_duration": 5.0, "flow_pkts_s": 10.0}))
+        self.assertIsNone(detector.detect("e2", {"flow_duration": 0.0, "flow_pkts_s": 10.0}))
+        self.assertIsNone(detector.score({"flow_duration": "0", "flow_pkts_s": 10.0}))
+        self.assertTrue(scorable({"flow_pkts_s": 10.0}))           # durée absente : noté
+        self.assertTrue(scorable({"flow_duration": "abc"}))
+        self.assertFalse(scorable({"flow_duration": -3}))
+
     def test_missing_and_bad_values_are_zeroed(self):
         from cyberstream_common.inference import Detector
 

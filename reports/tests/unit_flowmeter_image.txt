@@ -1,12 +1,30 @@
-# Tests unitaires — image flowmeter (Python 3.11.9, scapy 2.5.0)
+# Tests unitaires — image flowmeter (Python 3.11.9), 6 décembre 2026
 test_closed_filter (test_api.ApiTest.test_closed_filter) ... skipped 'fastapi / httpx / aiokafka absents'
 test_failed_background_task_is_restarted_and_reported (test_api.ApiTest.test_failed_background_task_is_restarted_and_reported) ... skipped 'fastapi / httpx / aiokafka absents'
 test_health (test_api.ApiTest.test_health) ... skipped 'fastapi / httpx / aiokafka absents'
 test_incident_listing_and_grouping (test_api.ApiTest.test_incident_listing_and_grouping) ... skipped 'fastapi / httpx / aiokafka absents'
 test_ip_prefix_filter (test_api.ApiTest.test_ip_prefix_filter) ... skipped 'fastapi / httpx / aiokafka absents'
+test_patch_refused_while_rebuilding (test_api.ApiTest.test_patch_refused_while_rebuilding) ... skipped 'fastapi / httpx / aiokafka absents'
 test_patch_status (test_api.ApiTest.test_patch_status) ... skipped 'fastapi / httpx / aiokafka absents'
 test_stats_and_metrics (test_api.ApiTest.test_stats_and_metrics) ... skipped 'fastapi / httpx / aiokafka absents'
+test_status_is_journaled_before_being_applied (test_api.ApiTest.test_status_is_journaled_before_being_applied) ... skipped 'fastapi / httpx / aiokafka absents'
 test_websocket_snapshot (test_api.ApiTest.test_websocket_snapshot) ... skipped 'fastapi / httpx / aiokafka absents'
+test_cors_only_for_declared_origins (test_api.SecurityTest.test_cors_only_for_declared_origins) ... skipped 'fastapi / httpx / aiokafka absents'
+test_forged_and_expired_tokens_are_rejected (test_api.SecurityTest.test_forged_and_expired_tokens_are_rejected) ... skipped 'fastapi / httpx / aiokafka absents'
+test_lockout_after_repeated_failures (test_api.SecurityTest.test_lockout_after_repeated_failures) ... skipped 'fastapi / httpx / aiokafka absents'
+test_reads_require_a_token (test_api.SecurityTest.test_reads_require_a_token) ... skipped 'fastapi / httpx / aiokafka absents'
+test_security_headers_and_input_validation (test_api.SecurityTest.test_security_headers_and_input_validation) ... skipped 'fastapi / httpx / aiokafka absents'
+test_status_change_is_signed_by_the_analyst (test_api.SecurityTest.test_status_change_is_signed_by_the_analyst) ... skipped 'fastapi / httpx / aiokafka absents'
+test_unknown_user_and_disabled_account (test_api.SecurityTest.test_unknown_user_and_disabled_account) ... skipped 'fastapi / httpx / aiokafka absents'
+test_viewer_cannot_change_status (test_api.SecurityTest.test_viewer_cannot_change_status) ... skipped 'fastapi / httpx / aiokafka absents'
+test_websocket_requires_token (test_api.SecurityTest.test_websocket_requires_token) ... skipped 'fastapi / httpx / aiokafka absents'
+test_active_idle_with_5s_timeout (test_cic_java.ConventionsTest.test_active_idle_with_5s_timeout) ... ok
+test_http_exchange (test_cic_java.ConventionsTest.test_http_exchange) ... ok
+test_offloaded_super_packet_is_split_at_mtu (test_cic_java.ConventionsTest.test_offloaded_super_packet_is_split_at_mtu) ... ok
+test_udp_payload (test_cic_java.ConventionsTest.test_udp_payload) ... ok
+test_zero_duration_flow (test_cic_java.ConventionsTest.test_zero_duration_flow) ... ok
+test_syn_probe_mss_only (test_cic_java.PortScanFromDatasetTest.test_syn_probe_mss_only) ... ok
+test_syn_probe_with_options_then_rst (test_cic_java.PortScanFromDatasetTest.test_syn_probe_with_options_then_rst) ... ok
 test_clean_and_protocol (test_common.FeaturesTest.test_clean_and_protocol) ... ok
 test_label_mapping (test_common.FeaturesTest.test_label_mapping) ... ok
 test_parse_iso_variants (test_common.FeaturesTest.test_parse_iso_variants) ... ok
@@ -16,8 +34,11 @@ test_flow_with_invalid_ip_is_rejected (test_common.FlowParserTest.test_flow_with
 test_flow_wrapped_by_filebeat (test_common.FlowParserTest.test_flow_wrapped_by_filebeat) ... ok
 test_replay_flow (test_common.FlowParserTest.test_replay_flow) ... ok
 test_bump_and_ids (test_common.SeverityTest.test_bump_and_ids) ... ok
+test_calibrated_thresholds (test_common.SeverityTest.test_calibrated_thresholds) ... ok
 test_table_of_section_8 (test_common.SeverityTest.test_table_of_section_8) ... ok
 test_benign_and_scanner (test_common.SignatureTest.test_benign_and_scanner) ... ok
+test_benign_lookalikes_found_by_p13 (test_common.SignatureTest.test_benign_lookalikes_found_by_p13) ... ok
+test_evasions_found_by_p13 (test_common.SignatureTest.test_evasions_found_by_p13) ... ok
 test_sqli (test_common.SignatureTest.test_sqli) ... ok
 test_xss (test_common.SignatureTest.test_xss) ... ok
 test_accepted_bsd_syslog (test_common.SshParserTest.test_accepted_bsd_syslog) ... ok
@@ -28,6 +49,14 @@ test_other_program_is_skipped (test_common.SshParserTest.test_other_program_is_s
 test_combined_log_with_decoded_sqli (test_common.WebParserTest.test_combined_log_with_decoded_sqli) ... ok
 test_garbage_goes_to_dead_letter (test_common.WebParserTest.test_garbage_goes_to_dead_letter) ... ok
 test_malformed_request_line_is_kept (test_common.WebParserTest.test_malformed_request_line_is_kept) ... ok
+test_ddos_on_same_asset (test_correlation.CampaignTest.test_ddos_on_same_asset) ... ok
+test_different_targets_are_separate (test_correlation.CampaignTest.test_different_targets_are_separate) ... ok
+test_distributed_brute_force_becomes_a_campaign (test_correlation.CampaignTest.test_distributed_brute_force_becomes_a_campaign)
+10 IP, chacune sous le seuil de R1, sur le même compte : une campagne. ... ok
+test_single_source_is_not_a_campaign (test_correlation.CampaignTest.test_single_source_is_not_a_campaign) ... ok
+test_threshold_and_window (test_correlation.CampaignTest.test_threshold_and_window) ... ok
+test_progression_scan_then_access (test_correlation.KillChainTest.test_progression_scan_then_access) ... ok
+test_single_stage_is_not_progression (test_correlation.KillChainTest.test_single_stage_is_not_progression) ... ok
 test_after_5_minutes_new_incident (test_incidents.IncidentStoreTest.test_after_5_minutes_new_incident) ... ok
 test_closed_incident_does_not_absorb (test_incidents.IncidentStoreTest.test_closed_incident_does_not_absorb) ... ok
 test_dedup_memory_is_bounded (test_incidents.IncidentStoreTest.test_dedup_memory_is_bounded) ... ok
@@ -36,24 +65,65 @@ test_duplicate_alert_is_ignored (test_incidents.IncidentStoreTest.test_duplicate
 test_listing_puts_critical_first (test_incidents.IncidentStoreTest.test_listing_puts_critical_first) ... ok
 test_same_ip_within_5_minutes_is_grouped (test_incidents.IncidentStoreTest.test_same_ip_within_5_minutes_is_grouped) ... ok
 test_two_detectors_raise_severity (test_incidents.IncidentStoreTest.test_two_detectors_raise_severity) ... ok
+test_partitions_replayed_out_of_order (test_incidents.StatusPersistenceTest.test_partitions_replayed_out_of_order)
+Les partitions avancent à des vitesses différentes : l'IP 10.0.0.9 est rejouée ... ok
+test_restart_rebuilds_same_incidents_and_statuses (test_incidents.StatusPersistenceTest.test_restart_rebuilds_same_incidents_and_statuses) ... ok
+test_status_history_records_who_and_when (test_incidents.StatusPersistenceTest.test_status_history_records_who_and_when) ... ok
 test_attack_with_anomaly_is_critical (test_inference.DetectorTest.test_attack_with_anomaly_is_critical) ... skipped 'numpy / onnx / onnxruntime absents'
 test_corrupt_metadata_keeps_previous_models (test_inference.DetectorTest.test_corrupt_metadata_keeps_previous_models) ... skipped 'numpy / onnx / onnxruntime absents'
+test_decision_thresholds_come_from_metadata (test_inference.DetectorTest.test_decision_thresholds_come_from_metadata) ... skipped 'numpy / onnx / onnxruntime absents'
 test_hot_reload_on_new_version (test_inference.DetectorTest.test_hot_reload_on_new_version) ... skipped 'numpy / onnx / onnxruntime absents'
 test_inference_latency (test_inference.DetectorTest.test_inference_latency) ... skipped 'numpy / onnx / onnxruntime absents'
+test_invalid_models_at_start_do_not_raise (test_inference.DetectorTest.test_invalid_models_at_start_do_not_raise) ... skipped 'numpy / onnx / onnxruntime absents'
+test_invalid_new_version_keeps_previous_models (test_inference.DetectorTest.test_invalid_new_version_keeps_previous_models) ... skipped 'numpy / onnx / onnxruntime absents'
 test_missing_and_bad_values_are_zeroed (test_inference.DetectorTest.test_missing_and_bad_values_are_zeroed) ... skipped 'numpy / onnx / onnxruntime absents'
 test_no_models_returns_none (test_inference.DetectorTest.test_no_models_returns_none) ... skipped 'numpy / onnx / onnxruntime absents'
 test_normal_flow_gives_no_alert (test_inference.DetectorTest.test_normal_flow_gives_no_alert) ... skipped 'numpy / onnx / onnxruntime absents'
+test_per_class_thresholds (test_inference.DetectorTest.test_per_class_thresholds) ... skipped 'numpy / onnx / onnxruntime absents'
+test_signed_log1p_transform_matches_training (test_inference.DetectorTest.test_signed_log1p_transform_matches_training) ... skipped 'numpy / onnx / onnxruntime absents'
+test_versioned_file_names (test_inference.DetectorTest.test_versioned_file_names) ... skipped 'numpy / onnx / onnxruntime absents'
+test_zero_duration_flow_is_not_scored (test_inference.DetectorTest.test_zero_duration_flow_is_not_scored)
+Aucun flux de durée nulle dans CIC-IDS2017 préparé : le modèle ne les note pas. ... skipped 'numpy / onnx / onnxruntime absents'
+test_per_class_thresholds_spend_budget_where_it_costs_least (test_ml_prepare.CalibrationTest.test_per_class_thresholds_spend_budget_where_it_costs_least) ... skipped 'numpy / pandas absents'
+test_smallest_threshold_respects_budget_and_floor (test_ml_prepare.CalibrationTest.test_smallest_threshold_respects_budget_and_floor) ... skipped 'numpy / pandas absents'
+test_unreachable_budget (test_ml_prepare.CalibrationTest.test_unreachable_budget) ... skipped 'numpy / pandas absents'
+test_each_day_and_label_is_split_in_time_order (test_ml_prepare.ChronoSplitTest.test_each_day_and_label_is_split_in_time_order) ... skipped 'numpy / pandas absents'
+test_no_row_in_two_splits (test_ml_prepare.ChronoSplitTest.test_no_row_in_two_splits) ... skipped 'numpy / pandas absents'
+test_same_features_with_two_labels (test_ml_prepare.ContradictoryTest.test_same_features_with_two_labels) ... skipped 'numpy / pandas absents'
+test_monday_format_with_seconds (test_ml_prepare.ParseTimeTest.test_monday_format_with_seconds) ... skipped 'numpy / pandas absents'
+test_twelve_hour_clock_without_am_pm (test_ml_prepare.ParseTimeTest.test_twelve_hour_clock_without_am_pm) ... skipped 'numpy / pandas absents'
+test_unreadable_timestamp_is_nat (test_ml_prepare.ParseTimeTest.test_unreadable_timestamp_is_nat) ... skipped 'numpy / pandas absents'
+test_incident_summary_and_auto_actions (test_p2.ExplainTest.test_incident_summary_and_auto_actions) ... ok
+test_ml_explanation (test_p2.ExplainTest.test_ml_explanation) ... ok
+test_rule_explanations_cite_threshold_and_evidence (test_p2.ExplainTest.test_rule_explanations_cite_threshold_and_evidence) ... ok
+test_high_confidence_bumps_severity_once (test_p2.IncidentIntelTest.test_high_confidence_bumps_severity_once) ... ok
+test_medium_confidence_is_shown_but_does_not_bump (test_p2.IncidentIntelTest.test_medium_confidence_is_shown_but_does_not_bump) ... ok
+test_action_needs_analyst_and_valid_transition (test_p2.P2ApiTest.test_action_needs_analyst_and_valid_transition) ... skipped 'fastapi / httpx / aiokafka absents'
+test_alert_is_enriched_and_explained (test_p2.P2ApiTest.test_alert_is_enriched_and_explained) ... skipped 'fastapi / httpx / aiokafka absents'
+test_asset_risk_and_threat_intel_endpoints (test_p2.P2ApiTest.test_asset_risk_and_threat_intel_endpoints) ... skipped 'fastapi / httpx / aiokafka absents'
+test_protected_source_cannot_be_blocked (test_p2.P2ApiTest.test_protected_source_cannot_be_blocked) ... skipped 'fastapi / httpx / aiokafka absents'
+test_approve_writes_blocklist_and_waits_for_firewall (test_p2.ResponderTest.test_approve_writes_blocklist_and_waits_for_firewall) ... skipped 'fastapi / httpx / aiokafka absents'
+test_protected_targets_and_ttl_bounds (test_p2.ResponseModelTest.test_protected_targets_and_ttl_bounds) ... ok
+test_signature_detects_tampering (test_p2.ResponseModelTest.test_signature_detects_tampering) ... ok
+test_store_lifecycle (test_p2.ResponseModelTest.test_store_lifecycle) ... ok
+test_factors_and_cap (test_p2.RiskTest.test_factors_and_cap) ... ok
+test_score_weights_criticality_decay_and_closed (test_p2.RiskTest.test_score_weights_criticality_decay_and_closed) ... ok
+test_domain_in_http_path_including_subdomains (test_p2.ThreatIntelTest.test_domain_in_http_path_including_subdomains) ... ok
+test_hot_reload_when_file_changes (test_p2.ThreatIntelTest.test_hot_reload_when_file_changes) ... ok
+test_ip_exact_and_most_specific_cidr (test_p2.ThreatIntelTest.test_ip_exact_and_most_specific_cidr) ... ok
 test_idle_flow_is_exported (test_services.FlowSessionPatchTest.test_idle_flow_is_exported) ... ok
 test_convert_csv_row (test_services.FlowShipperTest.test_convert_csv_row) ... ok
 test_converted_flow_is_accepted_by_parser (test_services.FlowShipperTest.test_converted_flow_is_accepted_by_parser) ... ok
 test_kafka_codecs_available (test_services.IndexerTest.test_kafka_codecs_available)
 Un lot lz4 dans un topic ne doit pas arrêter l'indexeur ni l'API. ... skipped 'httpx / aiokafka absents'
 test_routing_and_ids (test_services.IndexerTest.test_routing_and_ids) ... skipped 'httpx / aiokafka absents'
+test_flow_is_closed_on_first_fin (test_services.JavaFeaturesPatchTest.test_flow_is_closed_on_first_fin) ... ok
+test_scan_probe_has_dataset_values (test_services.JavaFeaturesPatchTest.test_scan_probe_has_dataset_values) ... ok
 test_counts_are_exact_beyond_200k (test_services.StatsTest.test_counts_are_exact_beyond_200k)
 L'ancienne file de 200 000 entrées plafonnait le compte de la dernière heure. ... skipped 'prometheus_client absent'
 test_snapshot (test_services.StatsTest.test_snapshot) ... skipped 'prometheus_client absent'
 
 ----------------------------------------------------------------------
-Ran 51 tests in 1.619s
+Ran 118 tests in 1.466s
 
-OK (skipped=19)
+OK (skipped=51)

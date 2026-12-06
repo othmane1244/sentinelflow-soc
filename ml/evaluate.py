@@ -36,7 +36,7 @@ import numpy as np
 from common_ml import LIVE_MODELS, MODELS, REPORTS, ROOT, load_split, save_confusion_png, save_json, set_seed
 from cyberstream_common.inference import Detector
 from cyberstream_common.severity import ATTACK_HIGH, ATTACK_LOW
-from scoring import batch_scores, decisions
+from scoring import batch_scores, decisions, scorable_mask
 
 OUT = REPORTS / "ml"
 PERCENTILES = (95.0, 97.5, 99.0, 99.5, 99.9)
@@ -317,8 +317,9 @@ def main() -> int:
     t0 = time.time()
     pred_idx, prob, err = batch_scores(det, test)
     _, _, err_val = batch_scores(det, val[val["label"] == "Normal"])
+    ok = scorable_mask(test)                 # durée nulle : jamais alerté (inference.scorable)
     batch = decisions(det.classes, pred_idx, prob, err, det.ae_threshold, det.attack_low, det.attack_high,
-                      det.class_low, det.class_high)
+                      det.class_low, det.class_high, scorable=ok)
     check = cross_check(det, test, batch)
     if check["mismatches"]:
         print(json.dumps(check["mismatches"][:5], indent=2))
@@ -339,7 +340,7 @@ def main() -> int:
     comparison = {}
     for name, (low, high, thr, c_low, c_high, dec) in variants.items():
         if dec is None:
-            dec = decisions(det.classes, pred_idx, prob, err, thr, low, high, c_low, c_high)
+            dec = decisions(det.classes, pred_idx, prob, err, thr, low, high, c_low, c_high, scorable=ok)
         m = decision_metrics(labels, dec, args.flows_per_s)
         windows = window_detection(test, labels, dec)
         comparison[name] = {"windows": windows, "attack_low": low, "attack_high": high, "class_low": c_low or {},

@@ -1,7 +1,7 @@
 """ETL hors ligne de CIC-IDS2017 (cahier des charges, section 6).
 
-    python ml/prepare_dataset.py --raw-dir data/raw/cic-ids2017
-    python ml/prepare_dataset.py --exclude init_fwd_win_byts,init_bwd_win_byts
+    python ml/prepare_dataset.py                 # exclut features.NOT_REPRODUCIBLE
+    python ml/prepare_dataset.py --exclude ""     # ablation : toutes les features
 
 1. Lecture des 8 CSV « TrafficLabelling » : colonnes utiles seulement, converties en
    float32 fichier par fichier (2,8 millions de flux tiennent ainsi en ~1,5 Go).
@@ -38,7 +38,7 @@ import numpy as np
 import pandas as pd
 
 from common_ml import PROCESSED, REPORTS, ROOT, SEED, save_json, set_seed
-from cyberstream_common.features import CANONICAL_FEATURES, CIC2017_COLUMNS, CIC2017_META, map_label
+from cyberstream_common.features import CANONICAL_FEATURES, CIC2017_COLUMNS, CIC2017_META, NOT_REPRODUCIBLE, map_label
 from cyberstream_common.preprocessing import check_transform, transform
 
 WANTED = set(CIC2017_COLUMNS.values()) | set(CIC2017_META.values()) | {"Label"}
@@ -163,7 +163,9 @@ def main() -> int:
                         help="nombre max de flux Normal gardés dans le train")
     parser.add_argument("--selection-sample", type=int, default=300_000)
     parser.add_argument("--transform", default="signed_log1p", help="none | signed_log1p")
-    parser.add_argument("--exclude", default="", help="features écartées d'office (séparées par des virgules)")
+    parser.add_argument("--exclude", default=",".join(NOT_REPRODUCIBLE),
+                        help="features écartées d'office, séparées par des virgules (défaut : celles que le "
+                             "labo ne peut pas reproduire, voir features.NOT_REPRODUCIBLE)")
     parser.add_argument("--purge", type=float, default=0.01, help="part retirée à chaque frontière")
     parser.add_argument("--sample", type=float, default=1.0, help="fraction du dataset (essais rapides)")
     args = parser.parse_args()

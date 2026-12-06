@@ -31,13 +31,25 @@ def batch_scores(det, df, chunk: int = 20_000) -> tuple[np.ndarray, np.ndarray, 
     return probs.argmax(axis=1), probs.max(axis=1), err
 
 
+def scorable_mask(df) -> np.ndarray:
+    """Flux que Detector accepte de noter (inference.scorable) : durée strictement positive."""
+    if "flow_duration" not in df:
+        return np.ones(len(df), dtype=bool)
+    return df["flow_duration"].to_numpy(dtype=np.float64) > 0
+
+
 def decisions(classes, pred_idx, prob, err, ae_threshold: float, low: float, high: float,
-              class_low: dict | None = None, class_high: dict | None = None) -> list[tuple]:
+              class_low: dict | None = None, class_high: dict | None = None,
+              scorable: np.ndarray | None = None) -> list[tuple]:
     """(gravité, type, détecteur) par flux, ou (None, None, None) : la table de severity.py,
-    avec les seuils propres à la classe prédite s'il y en a (comme Detector.thresholds)."""
+    avec les seuils propres à la classe prédite s'il y en a (comme Detector.thresholds).
+    Un flux hors de scorable n'est jamais alerté (comme Detector.score)."""
     class_low, class_high = class_low or {}, class_high or {}
     out = []
     for i in range(len(pred_idx)):
+        if scorable is not None and not scorable[i]:
+            out.append((None, None, None))
+            continue
         cls, p, anomaly = classes[pred_idx[i]], float(prob[i]), bool(err[i] > ae_threshold)
         lo, hi = class_low.get(cls, low), class_high.get(cls, high)
         sev = ml_severity(cls, p, anomaly, low=lo, high=hi)

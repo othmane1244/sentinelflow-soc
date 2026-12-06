@@ -1,36 +1,120 @@
-# Tests unitaires — image api (Python 3.11.9)
+# Tests unitaires — image api (Python 3.11.9), 6 décembre 2026
 test_closed_filter (test_api.ApiTest.test_closed_filter) ... /usr/local/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
   import multipart
 /usr/local/lib/python3.11/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
   [], typing.ContextManager[anyio.abc.BlockingPortal]
-2026-12-05 18:07:22,068 INFO httpx: HTTP Request: PATCH http://testserver/api/incidents/e5f014854324 "HTTP/1.1 200 OK"
-2026-12-05 18:07:22,069 INFO httpx: HTTP Request: GET http://testserver/api/incidents?closed=false "HTTP/1.1 200 OK"
-2026-12-05 18:07:22,071 INFO httpx: HTTP Request: GET http://testserver/api/incidents?closed=true "HTTP/1.1 200 OK"
+2026-12-06 01:59:20,366 INFO cyberstream.threat_intel: threat intelligence : 0 IP, 0 réseaux, 0 domaines (0 fichiers)
+2026-12-06 01:59:21,626 INFO cyberstream.security: connexion de analyste (analyst) depuis testclient
+2026-12-06 01:59:21,627 INFO httpx: HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
+2026-12-06 01:59:21,631 INFO httpx: HTTP Request: PATCH http://testserver/api/incidents/2ac7056ad51e "HTTP/1.1 200 OK"
+2026-12-06 01:59:21,632 INFO httpx: HTTP Request: GET http://testserver/api/incidents?closed=false "HTTP/1.1 200 OK"
+2026-12-06 01:59:21,635 INFO httpx: HTTP Request: GET http://testserver/api/incidents?closed=true "HTTP/1.1 200 OK"
 ok
-test_failed_background_task_is_restarted_and_reported (test_api.ApiTest.test_failed_background_task_is_restarted_and_reported) ... 2026-12-05 18:07:22,071 ERROR cyberstream.api: tâche consume_alerts arrêtée, relance dans 0 s
+test_failed_background_task_is_restarted_and_reported (test_api.ApiTest.test_failed_background_task_is_restarted_and_reported) ... 2026-12-06 01:59:21,790 INFO cyberstream.security: connexion de analyste (analyst) depuis testclient
+2026-12-06 01:59:21,791 INFO httpx: HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
+2026-12-06 01:59:21,791 ERROR cyberstream.api: tâche consume_alerts arrêtée, relance dans 0 s
 Traceback (most recent call last):
-  File "/w/api/app/main.py", line 129, in supervised
+  File "/w/api/app/main.py", line 279, in supervised
     await task_fn()
-  File "/w/tests/test_api.py", line 82, in consume_alerts
+  File "/w/tests/test_api.py", line 122, in consume_alerts
     raise RuntimeError("UnsupportedCodecError: lz4")
 RuntimeError: UnsupportedCodecError: lz4
-2026-12-05 18:07:22,085 INFO httpx: HTTP Request: GET http://testserver/api/health "HTTP/1.1 503 Service Unavailable"
-2026-12-05 18:07:22,086 INFO httpx: HTTP Request: GET http://testserver/api/health "HTTP/1.1 200 OK"
+2026-12-06 01:59:21,807 INFO httpx: HTTP Request: GET http://testserver/api/health "HTTP/1.1 503 Service Unavailable"
+2026-12-06 01:59:21,809 INFO httpx: HTTP Request: GET http://testserver/api/health "HTTP/1.1 200 OK"
 ok
-test_health (test_api.ApiTest.test_health) ... 2026-12-05 18:07:22,088 INFO httpx: HTTP Request: GET http://testserver/api/health "HTTP/1.1 200 OK"
+test_health (test_api.ApiTest.test_health) ... 2026-12-06 01:59:21,965 INFO cyberstream.security: connexion de analyste (analyst) depuis testclient
+2026-12-06 01:59:21,966 INFO httpx: HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
+2026-12-06 01:59:21,968 INFO httpx: HTTP Request: GET http://testserver/api/health "HTTP/1.1 200 OK"
 ok
-test_incident_listing_and_grouping (test_api.ApiTest.test_incident_listing_and_grouping) ... 2026-12-05 18:07:22,090 INFO httpx: HTTP Request: GET http://testserver/api/incidents "HTTP/1.1 200 OK"
+test_incident_listing_and_grouping (test_api.ApiTest.test_incident_listing_and_grouping) ... 2026-12-06 01:59:22,127 INFO cyberstream.security: connexion de analyste (analyst) depuis testclient
+2026-12-06 01:59:22,129 INFO httpx: HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
+2026-12-06 01:59:22,131 INFO httpx: HTTP Request: GET http://testserver/api/incidents "HTTP/1.1 200 OK"
 ok
-test_ip_prefix_filter (test_api.ApiTest.test_ip_prefix_filter) ... 2026-12-05 18:07:22,092 INFO httpx: HTTP Request: GET http://testserver/api/incidents?limit=2&ip=10.99. "HTTP/1.1 200 OK"
+test_ip_prefix_filter (test_api.ApiTest.test_ip_prefix_filter) ... 2026-12-06 01:59:22,296 INFO cyberstream.security: connexion de analyste (analyst) depuis testclient
+2026-12-06 01:59:22,297 INFO httpx: HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
+2026-12-06 01:59:22,299 INFO httpx: HTTP Request: GET http://testserver/api/incidents?limit=2&ip=10.99. "HTTP/1.1 200 OK"
 ok
-test_patch_status (test_api.ApiTest.test_patch_status) ... 2026-12-05 18:07:22,093 INFO httpx: HTTP Request: PATCH http://testserver/api/incidents/13bd6c26438b "HTTP/1.1 200 OK"
-2026-12-05 18:07:22,095 INFO httpx: HTTP Request: PATCH http://testserver/api/incidents/13bd6c26438b "HTTP/1.1 400 Bad Request"
-2026-12-05 18:07:22,096 INFO httpx: HTTP Request: PATCH http://testserver/api/incidents/nope "HTTP/1.1 404 Not Found"
+test_patch_refused_while_rebuilding (test_api.ApiTest.test_patch_refused_while_rebuilding) ... 2026-12-06 01:59:22,459 INFO cyberstream.security: connexion de analyste (analyst) depuis testclient
+2026-12-06 01:59:22,460 INFO httpx: HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
+2026-12-06 01:59:22,462 INFO httpx: HTTP Request: PATCH http://testserver/api/incidents/2ac7056ad51e "HTTP/1.1 503 Service Unavailable"
 ok
-test_stats_and_metrics (test_api.ApiTest.test_stats_and_metrics) ... 2026-12-05 18:07:22,098 INFO httpx: HTTP Request: GET http://testserver/api/stats "HTTP/1.1 200 OK"
-2026-12-05 18:07:22,099 INFO httpx: HTTP Request: GET http://testserver/metrics "HTTP/1.1 200 OK"
+test_patch_status (test_api.ApiTest.test_patch_status) ... 2026-12-06 01:59:22,619 INFO cyberstream.security: connexion de analyste (analyst) depuis testclient
+2026-12-06 01:59:22,621 INFO httpx: HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
+2026-12-06 01:59:22,623 INFO httpx: HTTP Request: PATCH http://testserver/api/incidents/2ac7056ad51e "HTTP/1.1 200 OK"
+2026-12-06 01:59:22,625 INFO httpx: HTTP Request: PATCH http://testserver/api/incidents/2ac7056ad51e "HTTP/1.1 400 Bad Request"
+2026-12-06 01:59:22,627 INFO httpx: HTTP Request: PATCH http://testserver/api/incidents/0123456789ab "HTTP/1.1 404 Not Found"
 ok
-test_websocket_snapshot (test_api.ApiTest.test_websocket_snapshot) ... ok
+test_stats_and_metrics (test_api.ApiTest.test_stats_and_metrics) ... 2026-12-06 01:59:22,789 INFO cyberstream.security: connexion de analyste (analyst) depuis testclient
+2026-12-06 01:59:22,790 INFO httpx: HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
+2026-12-06 01:59:22,793 INFO httpx: HTTP Request: GET http://testserver/api/stats "HTTP/1.1 200 OK"
+2026-12-06 01:59:22,795 INFO httpx: HTTP Request: GET http://testserver/metrics "HTTP/1.1 200 OK"
+ok
+test_status_is_journaled_before_being_applied (test_api.ApiTest.test_status_is_journaled_before_being_applied) ... 2026-12-06 01:59:22,951 INFO cyberstream.security: connexion de analyste (analyst) depuis testclient
+2026-12-06 01:59:22,952 INFO httpx: HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
+2026-12-06 01:59:22,955 INFO httpx: HTTP Request: PATCH http://testserver/api/incidents/2ac7056ad51e "HTTP/1.1 200 OK"
+ok
+test_websocket_snapshot (test_api.ApiTest.test_websocket_snapshot) ... 2026-12-06 01:59:23,111 INFO cyberstream.security: connexion de analyste (analyst) depuis testclient
+2026-12-06 01:59:23,112 INFO httpx: HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
+ok
+test_cors_only_for_declared_origins (test_api.SecurityTest.test_cors_only_for_declared_origins) ... 2026-12-06 01:59:23,236 INFO httpx: HTTP Request: OPTIONS http://testserver/api/incidents "HTTP/1.1 400 Bad Request"
+ok
+test_forged_and_expired_tokens_are_rejected (test_api.SecurityTest.test_forged_and_expired_tokens_are_rejected) ... 2026-12-06 01:59:23,392 INFO cyberstream.security: connexion de lecteur (viewer) depuis testclient
+2026-12-06 01:59:23,393 INFO httpx: HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
+2026-12-06 01:59:23,395 INFO httpx: HTTP Request: GET http://testserver/api/incidents "HTTP/1.1 401 Unauthorized"
+2026-12-06 01:59:23,397 INFO httpx: HTTP Request: GET http://testserver/api/incidents "HTTP/1.1 401 Unauthorized"
+2026-12-06 01:59:23,399 INFO httpx: HTTP Request: GET http://testserver/api/incidents "HTTP/1.1 401 Unauthorized"
+2026-12-06 01:59:23,401 INFO httpx: HTTP Request: GET http://testserver/api/incidents "HTTP/1.1 401 Unauthorized"
+2026-12-06 01:59:23,403 INFO httpx: HTTP Request: GET http://testserver/api/incidents "HTTP/1.1 401 Unauthorized"
+ok
+test_lockout_after_repeated_failures (test_api.SecurityTest.test_lockout_after_repeated_failures) ... 2026-12-06 01:59:23,558 WARNING cyberstream.security: connexion refusée pour 'analyste' depuis testclient
+2026-12-06 01:59:23,559 INFO httpx: HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 401 Unauthorized"
+2026-12-06 01:59:23,599 WARNING cyberstream.security: connexion refusée pour 'analyste' depuis testclient
+2026-12-06 01:59:23,600 INFO httpx: HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 401 Unauthorized"
+2026-12-06 01:59:23,639 WARNING cyberstream.security: connexion refusée pour 'analyste' depuis testclient
+2026-12-06 01:59:23,640 INFO httpx: HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 401 Unauthorized"
+2026-12-06 01:59:23,680 WARNING cyberstream.security: connexion refusée pour 'analyste' depuis testclient
+2026-12-06 01:59:23,681 INFO httpx: HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 401 Unauthorized"
+2026-12-06 01:59:23,720 WARNING cyberstream.security: connexion refusée pour 'analyste' depuis testclient
+2026-12-06 01:59:23,721 INFO httpx: HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 401 Unauthorized"
+2026-12-06 01:59:23,724 INFO httpx: HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 429 Too Many Requests"
+ok
+test_reads_require_a_token (test_api.SecurityTest.test_reads_require_a_token) ... 2026-12-06 01:59:23,839 INFO httpx: HTTP Request: GET http://testserver/api/incidents "HTTP/1.1 401 Unauthorized"
+2026-12-06 01:59:23,841 INFO httpx: HTTP Request: GET http://testserver/api/campaigns "HTTP/1.1 401 Unauthorized"
+2026-12-06 01:59:23,843 INFO httpx: HTTP Request: GET http://testserver/api/stats "HTTP/1.1 401 Unauthorized"
+2026-12-06 01:59:23,845 INFO httpx: HTTP Request: GET http://testserver/api/auth/me "HTTP/1.1 401 Unauthorized"
+2026-12-06 01:59:23,847 INFO httpx: HTTP Request: GET http://testserver/api/health "HTTP/1.1 200 OK"
+ok
+test_security_headers_and_input_validation (test_api.SecurityTest.test_security_headers_and_input_validation) ... 2026-12-06 01:59:23,998 INFO cyberstream.security: connexion de lecteur (viewer) depuis testclient
+2026-12-06 01:59:23,999 INFO httpx: HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
+2026-12-06 01:59:24,001 INFO httpx: HTTP Request: GET http://testserver/api/incidents "HTTP/1.1 200 OK"
+2026-12-06 01:59:24,003 INFO httpx: HTTP Request: GET http://testserver/api/incidents?ip=%3Cscript%3E "HTTP/1.1 422 Unprocessable Entity"
+2026-12-06 01:59:24,005 INFO httpx: HTTP Request: GET http://testserver/api/incidents?limit=100000 "HTTP/1.1 422 Unprocessable Entity"
+2026-12-06 01:59:24,046 INFO cyberstream.security: connexion de analyste (analyst) depuis testclient
+2026-12-06 01:59:24,048 INFO httpx: HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
+2026-12-06 01:59:24,050 INFO httpx: HTTP Request: PATCH http://testserver/x "HTTP/1.1 404 Not Found"
+2026-12-06 01:59:24,052 INFO httpx: HTTP Request: PATCH http://testserver/api/incidents/0123456789ab "HTTP/1.1 422 Unprocessable Entity"
+ok
+test_status_change_is_signed_by_the_analyst (test_api.SecurityTest.test_status_change_is_signed_by_the_analyst) ... 2026-12-06 01:59:24,207 INFO cyberstream.security: connexion de analyste (analyst) depuis testclient
+2026-12-06 01:59:24,208 INFO httpx: HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
+2026-12-06 01:59:24,210 INFO httpx: HTTP Request: PATCH http://testserver/api/incidents/bfbab5b68870 "HTTP/1.1 200 OK"
+ok
+test_unknown_user_and_disabled_account (test_api.SecurityTest.test_unknown_user_and_disabled_account) ... 2026-12-06 01:59:24,364 WARNING cyberstream.security: connexion refusée pour 'root' depuis testclient
+2026-12-06 01:59:24,365 INFO httpx: HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 401 Unauthorized"
+2026-12-06 01:59:24,365 WARNING cyberstream.security: compte analyste désactivé : SOC_ANALYST_PASSWORD absent
+2026-12-06 01:59:24,365 WARNING cyberstream.security: compte lecteur désactivé : SOC_VIEWER_PASSWORD absent
+ok
+test_viewer_cannot_change_status (test_api.SecurityTest.test_viewer_cannot_change_status) ... 2026-12-06 01:59:24,570 INFO cyberstream.security: connexion de lecteur (viewer) depuis testclient
+2026-12-06 01:59:24,571 INFO httpx: HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
+2026-12-06 01:59:24,573 INFO httpx: HTTP Request: PATCH http://testserver/api/incidents/0929b877027e "HTTP/1.1 403 Forbidden"
+ok
+test_websocket_requires_token (test_api.SecurityTest.test_websocket_requires_token) ... ok
+test_active_idle_with_5s_timeout (test_cic_java.ConventionsTest.test_active_idle_with_5s_timeout) ... ok
+test_http_exchange (test_cic_java.ConventionsTest.test_http_exchange) ... ok
+test_offloaded_super_packet_is_split_at_mtu (test_cic_java.ConventionsTest.test_offloaded_super_packet_is_split_at_mtu) ... ok
+test_udp_payload (test_cic_java.ConventionsTest.test_udp_payload) ... ok
+test_zero_duration_flow (test_cic_java.ConventionsTest.test_zero_duration_flow) ... ok
+test_syn_probe_mss_only (test_cic_java.PortScanFromDatasetTest.test_syn_probe_mss_only) ... ok
+test_syn_probe_with_options_then_rst (test_cic_java.PortScanFromDatasetTest.test_syn_probe_with_options_then_rst) ... ok
 test_clean_and_protocol (test_common.FeaturesTest.test_clean_and_protocol) ... ok
 test_label_mapping (test_common.FeaturesTest.test_label_mapping) ... ok
 test_parse_iso_variants (test_common.FeaturesTest.test_parse_iso_variants) ... ok
@@ -40,8 +124,11 @@ test_flow_with_invalid_ip_is_rejected (test_common.FlowParserTest.test_flow_with
 test_flow_wrapped_by_filebeat (test_common.FlowParserTest.test_flow_wrapped_by_filebeat) ... ok
 test_replay_flow (test_common.FlowParserTest.test_replay_flow) ... ok
 test_bump_and_ids (test_common.SeverityTest.test_bump_and_ids) ... ok
+test_calibrated_thresholds (test_common.SeverityTest.test_calibrated_thresholds) ... ok
 test_table_of_section_8 (test_common.SeverityTest.test_table_of_section_8) ... ok
 test_benign_and_scanner (test_common.SignatureTest.test_benign_and_scanner) ... ok
+test_benign_lookalikes_found_by_p13 (test_common.SignatureTest.test_benign_lookalikes_found_by_p13) ... ok
+test_evasions_found_by_p13 (test_common.SignatureTest.test_evasions_found_by_p13) ... ok
 test_sqli (test_common.SignatureTest.test_sqli) ... ok
 test_xss (test_common.SignatureTest.test_xss) ... ok
 test_accepted_bsd_syslog (test_common.SshParserTest.test_accepted_bsd_syslog) ... ok
@@ -52,6 +139,14 @@ test_other_program_is_skipped (test_common.SshParserTest.test_other_program_is_s
 test_combined_log_with_decoded_sqli (test_common.WebParserTest.test_combined_log_with_decoded_sqli) ... ok
 test_garbage_goes_to_dead_letter (test_common.WebParserTest.test_garbage_goes_to_dead_letter) ... ok
 test_malformed_request_line_is_kept (test_common.WebParserTest.test_malformed_request_line_is_kept) ... ok
+test_ddos_on_same_asset (test_correlation.CampaignTest.test_ddos_on_same_asset) ... ok
+test_different_targets_are_separate (test_correlation.CampaignTest.test_different_targets_are_separate) ... ok
+test_distributed_brute_force_becomes_a_campaign (test_correlation.CampaignTest.test_distributed_brute_force_becomes_a_campaign)
+10 IP, chacune sous le seuil de R1, sur le même compte : une campagne. ... ok
+test_single_source_is_not_a_campaign (test_correlation.CampaignTest.test_single_source_is_not_a_campaign) ... ok
+test_threshold_and_window (test_correlation.CampaignTest.test_threshold_and_window) ... ok
+test_progression_scan_then_access (test_correlation.KillChainTest.test_progression_scan_then_access) ... ok
+test_single_stage_is_not_progression (test_correlation.KillChainTest.test_single_stage_is_not_progression) ... ok
 test_after_5_minutes_new_incident (test_incidents.IncidentStoreTest.test_after_5_minutes_new_incident) ... ok
 test_closed_incident_does_not_absorb (test_incidents.IncidentStoreTest.test_closed_incident_does_not_absorb) ... ok
 test_dedup_memory_is_bounded (test_incidents.IncidentStoreTest.test_dedup_memory_is_bounded) ... ok
@@ -60,24 +155,110 @@ test_duplicate_alert_is_ignored (test_incidents.IncidentStoreTest.test_duplicate
 test_listing_puts_critical_first (test_incidents.IncidentStoreTest.test_listing_puts_critical_first) ... ok
 test_same_ip_within_5_minutes_is_grouped (test_incidents.IncidentStoreTest.test_same_ip_within_5_minutes_is_grouped) ... ok
 test_two_detectors_raise_severity (test_incidents.IncidentStoreTest.test_two_detectors_raise_severity) ... ok
+test_partitions_replayed_out_of_order (test_incidents.StatusPersistenceTest.test_partitions_replayed_out_of_order)
+Les partitions avancent à des vitesses différentes : l'IP 10.0.0.9 est rejouée ... ok
+test_restart_rebuilds_same_incidents_and_statuses (test_incidents.StatusPersistenceTest.test_restart_rebuilds_same_incidents_and_statuses) ... ok
+test_status_history_records_who_and_when (test_incidents.StatusPersistenceTest.test_status_history_records_who_and_when) ... ok
 test_attack_with_anomaly_is_critical (test_inference.DetectorTest.test_attack_with_anomaly_is_critical) ... skipped 'numpy / onnx / onnxruntime absents'
 test_corrupt_metadata_keeps_previous_models (test_inference.DetectorTest.test_corrupt_metadata_keeps_previous_models) ... skipped 'numpy / onnx / onnxruntime absents'
+test_decision_thresholds_come_from_metadata (test_inference.DetectorTest.test_decision_thresholds_come_from_metadata) ... skipped 'numpy / onnx / onnxruntime absents'
 test_hot_reload_on_new_version (test_inference.DetectorTest.test_hot_reload_on_new_version) ... skipped 'numpy / onnx / onnxruntime absents'
 test_inference_latency (test_inference.DetectorTest.test_inference_latency) ... skipped 'numpy / onnx / onnxruntime absents'
+test_invalid_models_at_start_do_not_raise (test_inference.DetectorTest.test_invalid_models_at_start_do_not_raise) ... skipped 'numpy / onnx / onnxruntime absents'
+test_invalid_new_version_keeps_previous_models (test_inference.DetectorTest.test_invalid_new_version_keeps_previous_models) ... skipped 'numpy / onnx / onnxruntime absents'
 test_missing_and_bad_values_are_zeroed (test_inference.DetectorTest.test_missing_and_bad_values_are_zeroed) ... skipped 'numpy / onnx / onnxruntime absents'
 test_no_models_returns_none (test_inference.DetectorTest.test_no_models_returns_none) ... skipped 'numpy / onnx / onnxruntime absents'
 test_normal_flow_gives_no_alert (test_inference.DetectorTest.test_normal_flow_gives_no_alert) ... skipped 'numpy / onnx / onnxruntime absents'
+test_per_class_thresholds (test_inference.DetectorTest.test_per_class_thresholds) ... skipped 'numpy / onnx / onnxruntime absents'
+test_signed_log1p_transform_matches_training (test_inference.DetectorTest.test_signed_log1p_transform_matches_training) ... skipped 'numpy / onnx / onnxruntime absents'
+test_versioned_file_names (test_inference.DetectorTest.test_versioned_file_names) ... skipped 'numpy / onnx / onnxruntime absents'
+test_zero_duration_flow_is_not_scored (test_inference.DetectorTest.test_zero_duration_flow_is_not_scored)
+Aucun flux de durée nulle dans CIC-IDS2017 préparé : le modèle ne les note pas. ... skipped 'numpy / onnx / onnxruntime absents'
+test_per_class_thresholds_spend_budget_where_it_costs_least (test_ml_prepare.CalibrationTest.test_per_class_thresholds_spend_budget_where_it_costs_least) ... skipped 'numpy / pandas absents'
+test_smallest_threshold_respects_budget_and_floor (test_ml_prepare.CalibrationTest.test_smallest_threshold_respects_budget_and_floor) ... skipped 'numpy / pandas absents'
+test_unreachable_budget (test_ml_prepare.CalibrationTest.test_unreachable_budget) ... skipped 'numpy / pandas absents'
+test_each_day_and_label_is_split_in_time_order (test_ml_prepare.ChronoSplitTest.test_each_day_and_label_is_split_in_time_order) ... skipped 'numpy / pandas absents'
+test_no_row_in_two_splits (test_ml_prepare.ChronoSplitTest.test_no_row_in_two_splits) ... skipped 'numpy / pandas absents'
+test_same_features_with_two_labels (test_ml_prepare.ContradictoryTest.test_same_features_with_two_labels) ... skipped 'numpy / pandas absents'
+test_monday_format_with_seconds (test_ml_prepare.ParseTimeTest.test_monday_format_with_seconds) ... skipped 'numpy / pandas absents'
+test_twelve_hour_clock_without_am_pm (test_ml_prepare.ParseTimeTest.test_twelve_hour_clock_without_am_pm) ... skipped 'numpy / pandas absents'
+test_unreadable_timestamp_is_nat (test_ml_prepare.ParseTimeTest.test_unreadable_timestamp_is_nat) ... skipped 'numpy / pandas absents'
+test_incident_summary_and_auto_actions (test_p2.ExplainTest.test_incident_summary_and_auto_actions) ... ok
+test_ml_explanation (test_p2.ExplainTest.test_ml_explanation) ... ok
+test_rule_explanations_cite_threshold_and_evidence (test_p2.ExplainTest.test_rule_explanations_cite_threshold_and_evidence) ... ok
+test_high_confidence_bumps_severity_once (test_p2.IncidentIntelTest.test_high_confidence_bumps_severity_once) ... ok
+test_medium_confidence_is_shown_but_does_not_bump (test_p2.IncidentIntelTest.test_medium_confidence_is_shown_but_does_not_bump) ... ok
+test_action_needs_analyst_and_valid_transition (test_p2.P2ApiTest.test_action_needs_analyst_and_valid_transition) ... 2026-12-06 01:59:25,025 INFO cyberstream.threat_intel: threat intelligence : 1 IP, 2 réseaux, 1 domaines (1 fichiers)
+2026-12-06 01:59:25,183 INFO cyberstream.security: connexion de analyste (analyst) depuis testclient
+2026-12-06 01:59:25,185 INFO httpx: HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
+2026-12-06 01:59:25,227 INFO cyberstream.security: connexion de lecteur (viewer) depuis testclient
+2026-12-06 01:59:25,228 INFO httpx: HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
+2026-12-06 01:59:25,231 INFO httpx: HTTP Request: GET http://testserver/api/incidents "HTTP/1.1 200 OK"
+2026-12-06 01:59:25,233 INFO httpx: HTTP Request: GET http://testserver/api/incidents/2ac7056ad51e/explain "HTTP/1.1 200 OK"
+2026-12-06 01:59:25,235 INFO httpx: HTTP Request: POST http://testserver/api/incidents/2ac7056ad51e/actions/698927755551 "HTTP/1.1 403 Forbidden"
+2026-12-06 01:59:25,237 INFO httpx: HTTP Request: POST http://testserver/api/incidents/2ac7056ad51e/actions/698927755551 "HTTP/1.1 409 Conflict"
+2026-12-06 01:59:25,240 INFO httpx: HTTP Request: POST http://testserver/api/incidents/2ac7056ad51e/actions/698927755551 "HTTP/1.1 422 Unprocessable Entity"
+2026-12-06 01:59:25,242 INFO httpx: HTTP Request: POST http://testserver/api/incidents/2ac7056ad51e/actions/698927755551 "HTTP/1.1 200 OK"
+2026-12-06 01:59:25,244 INFO httpx: HTTP Request: POST http://testserver/api/incidents/2ac7056ad51e/actions/698927755551 "HTTP/1.1 409 Conflict"
+2026-12-06 01:59:25,247 INFO httpx: HTTP Request: POST http://testserver/api/incidents/2ac7056ad51e/actions/0123456789ab "HTTP/1.1 404 Not Found"
+ok
+test_alert_is_enriched_and_explained (test_p2.P2ApiTest.test_alert_is_enriched_and_explained) ... 2026-12-06 01:59:25,248 INFO cyberstream.threat_intel: threat intelligence : 1 IP, 2 réseaux, 1 domaines (1 fichiers)
+2026-12-06 01:59:25,405 INFO cyberstream.security: connexion de analyste (analyst) depuis testclient
+2026-12-06 01:59:25,406 INFO httpx: HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
+2026-12-06 01:59:25,445 INFO cyberstream.security: connexion de lecteur (viewer) depuis testclient
+2026-12-06 01:59:25,446 INFO httpx: HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
+2026-12-06 01:59:25,449 INFO httpx: HTTP Request: GET http://testserver/api/incidents "HTTP/1.1 200 OK"
+2026-12-06 01:59:25,451 INFO httpx: HTTP Request: GET http://testserver/api/incidents/6267cc754e23/explain "HTTP/1.1 200 OK"
+ok
+test_asset_risk_and_threat_intel_endpoints (test_p2.P2ApiTest.test_asset_risk_and_threat_intel_endpoints) ... 2026-12-06 01:59:25,452 INFO cyberstream.threat_intel: threat intelligence : 1 IP, 2 réseaux, 1 domaines (1 fichiers)
+2026-12-06 01:59:25,617 INFO cyberstream.security: connexion de analyste (analyst) depuis testclient
+2026-12-06 01:59:25,619 INFO httpx: HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
+2026-12-06 01:59:25,659 INFO cyberstream.security: connexion de lecteur (viewer) depuis testclient
+2026-12-06 01:59:25,660 INFO httpx: HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
+2026-12-06 01:59:25,662 INFO httpx: HTTP Request: GET http://testserver/api/assets/risk "HTTP/1.1 200 OK"
+2026-12-06 01:59:25,664 INFO httpx: HTTP Request: GET http://testserver/api/threat-intel "HTTP/1.1 200 OK"
+2026-12-06 01:59:25,666 INFO httpx: HTTP Request: GET http://testserver/api/assets/risk "HTTP/1.1 401 Unauthorized"
+ok
+test_protected_source_cannot_be_blocked (test_p2.P2ApiTest.test_protected_source_cannot_be_blocked) ... 2026-12-06 01:59:25,666 INFO cyberstream.threat_intel: threat intelligence : 1 IP, 2 réseaux, 1 domaines (1 fichiers)
+2026-12-06 01:59:25,825 INFO cyberstream.security: connexion de analyste (analyst) depuis testclient
+2026-12-06 01:59:25,826 INFO httpx: HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
+2026-12-06 01:59:25,866 INFO cyberstream.security: connexion de lecteur (viewer) depuis testclient
+2026-12-06 01:59:25,867 INFO httpx: HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
+2026-12-06 01:59:25,869 INFO httpx: HTTP Request: GET http://testserver/api/incidents "HTTP/1.1 200 OK"
+2026-12-06 01:59:25,871 INFO httpx: HTTP Request: GET http://testserver/api/incidents/f2d6f0df929c/explain "HTTP/1.1 200 OK"
+2026-12-06 01:59:25,873 INFO httpx: HTTP Request: POST http://testserver/api/incidents/f2d6f0df929c/actions/f19a3a87aa81 "HTTP/1.1 409 Conflict"
+ok
+test_approve_writes_blocklist_and_waits_for_firewall (test_p2.ResponderTest.test_approve_writes_blocklist_and_waits_for_firewall) ... 2026-12-06 01:59:26,139 WARNING asyncio: Executing <Task pending name='Task-343' coro=<ResponderTest.test_approve_writes_blocklist_and_waits_for_firewall() running at /w/tests/test_p2.py:206> wait_for=<Future pending cb=[Task.task_wakeup()] created at /usr/local/lib/python3.11/asyncio/base_events.py:428> cb=[_run_until_complete_cb() at /usr/local/lib/python3.11/asyncio/base_events.py:181] created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.264 seconds
+2026-12-06 01:59:27,144 INFO cyberstream.responder: résultat failed : block_ip 203.0.113.7 sur 172.30.0.10 (le pare-feu de 172.30.0.10 n'a pas confirmé en 1 s)
+2026-12-06 01:59:27,146 INFO cyberstream.responder: résultat executed : block_ip 203.0.113.7 sur 172.30.0.10 (règle DROP active sur 172.30.0.10)
+2026-12-06 01:59:27,146 INFO cyberstream.responder: résultat failed : block_ip 172.30.0.20 sur 172.30.0.10 (cible protégée (172.30.0.20/32))
+2026-12-06 01:59:27,146 WARNING cyberstream.responder: événement non signé ou signature invalide ignoré : 6f271128ac9f
+ok
+test_protected_targets_and_ttl_bounds (test_p2.ResponseModelTest.test_protected_targets_and_ttl_bounds) ... ok
+test_signature_detects_tampering (test_p2.ResponseModelTest.test_signature_detects_tampering) ... ok
+test_store_lifecycle (test_p2.ResponseModelTest.test_store_lifecycle) ... ok
+test_factors_and_cap (test_p2.RiskTest.test_factors_and_cap) ... ok
+test_score_weights_criticality_decay_and_closed (test_p2.RiskTest.test_score_weights_criticality_decay_and_closed) ... ok
+test_domain_in_http_path_including_subdomains (test_p2.ThreatIntelTest.test_domain_in_http_path_including_subdomains) ... 2026-12-06 01:59:27,149 INFO cyberstream.threat_intel: threat intelligence : 1 IP, 2 réseaux, 1 domaines (1 fichiers)
+ok
+test_hot_reload_when_file_changes (test_p2.ThreatIntelTest.test_hot_reload_when_file_changes) ... 2026-12-06 01:59:27,150 INFO cyberstream.threat_intel: threat intelligence : 1 IP, 2 réseaux, 1 domaines (1 fichiers)
+2026-12-06 01:59:27,150 INFO cyberstream.threat_intel: threat intelligence : 2 IP, 2 réseaux, 1 domaines (2 fichiers)
+ok
+test_ip_exact_and_most_specific_cidr (test_p2.ThreatIntelTest.test_ip_exact_and_most_specific_cidr) ... 2026-12-06 01:59:27,150 INFO cyberstream.threat_intel: threat intelligence : 1 IP, 2 réseaux, 1 domaines (1 fichiers)
+ok
 test_idle_flow_is_exported (test_services.FlowSessionPatchTest.test_idle_flow_is_exported) ... skipped 'cicflowmeter absent (image flowmeter)'
 test_convert_csv_row (test_services.FlowShipperTest.test_convert_csv_row) ... ok
 test_converted_flow_is_accepted_by_parser (test_services.FlowShipperTest.test_converted_flow_is_accepted_by_parser) ... ok
 test_kafka_codecs_available (test_services.IndexerTest.test_kafka_codecs_available)
 Un lot lz4 dans un topic ne doit pas arrêter l'indexeur ni l'API. ... ok
 test_routing_and_ids (test_services.IndexerTest.test_routing_and_ids) ... ok
+test_flow_is_closed_on_first_fin (test_services.JavaFeaturesPatchTest.test_flow_is_closed_on_first_fin) ... skipped 'cicflowmeter absent (image flowmeter)'
+test_scan_probe_has_dataset_values (test_services.JavaFeaturesPatchTest.test_scan_probe_has_dataset_values) ... skipped 'cicflowmeter absent (image flowmeter)'
 test_counts_are_exact_beyond_200k (test_services.StatsTest.test_counts_are_exact_beyond_200k)
 L'ancienne file de 200 000 entrées plafonnait le compte de la dernière heure. ... ok
 test_snapshot (test_services.StatsTest.test_snapshot) ... ok
 
 ----------------------------------------------------------------------
-Ran 51 tests in 2.406s
+Ran 118 tests in 7.368s
 
-OK (skipped=8)
+OK (skipped=26)

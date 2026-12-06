@@ -32,6 +32,23 @@ from .severity import ATTACK_HIGH, ATTACK_LOW, alert_id, ml_alert_type, ml_detec
 log = logging.getLogger("cyberstream.inference")
 
 
+def scorable(features: Mapping[str, float]) -> bool:
+    """Le modèle ne note que les flux de durée strictement positive.
+
+    CICFlowMeter donne un débit infini aux flux de durée nulle (un seul paquet, ou paquets
+    de même horodatage) et prepare_dataset retire ces lignes : CIC-IDS2017 préparé ne
+    contient aucun flux d'un seul paquet. Le modèle n'a donc rien appris sur ces flux.
+    Ils restent visibles des règles CEP (R3 compte les ports).
+    """
+    value = features.get("flow_duration")
+    if value is None:
+        return True
+    try:
+        return float(value) > 0
+    except (TypeError, ValueError):
+        return True
+
+
 class Detector:
     def __init__(self, models_dir: str, reload_s: float = 30.0):
         self.dir = Path(models_dir)
@@ -151,7 +168,7 @@ class Detector:
 
     def score(self, features: Mapping[str, float]) -> Optional[dict]:
         self.maybe_reload()
-        if not self.ready:
+        if not self.ready or not scorable(features):
             return None
         np = self.np
         x = self.vectorize(features)

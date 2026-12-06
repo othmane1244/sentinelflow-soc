@@ -7,12 +7,14 @@ Chaque chiffre de ce rapport renvoie à un fichier de preuve de `reports/tests/`
 > **synthétique** : elles mesurent la **chaîne** (ingestion → Flink → ONNX → alertes → API → console), pas la qualité
 > de détection. Le 6 décembre, les modèles ont été ré-entraînés et évalués sur le **vrai CIC-IDS2017** (section 9.1),
 > puis validés en direct dans la stack (rejeu étiqueté : 210/210).
+> Le même jour, le flowmeter du labo a été aligné sur le CICFlowMeter du dataset (bug n° 21). Les modèles ont été
+> ré-entraînés sans les features non reproductibles (version `20261206-015107`) : la section 9.1 donne ces chiffres.
 
 ## 1. Synthèse
 
 | Campagne | Résultat | Preuve |
 |---|---|---|
-| Tests unitaires | **51 tests, 0 échec** (répartis sur les images api, ml et flowmeter) ; couverture 70 % (image api) | `unit_api_image.txt`, `unit_ml_image.txt`, `unit_flowmeter_image.txt`, `unit_host.txt` |
+| Tests unitaires | **118 tests, 0 échec** (répartis sur les images api, ml et flowmeter, 6 décembre) ; couverture 70 % (image api, 5 décembre) | `unit_api_image.txt`, `unit_ml_image.txt`, `unit_flowmeter_image.txt`, `unit_host.txt` |
 | Intégration bout en bout (injection Kafka) | **13/13 vérifications × 5 exécutions** (R1–R6, EF-05/06/07/12, API) | `integration_run1..5.json/.log` |
 | Intégration labo réel (hydra, nmap, sqlmap, ab) | Détections R1, R2, R3, R5, R6 et ML ; R3 à **10,3 s** sur vrai nmap (30 s avant correctif) | `lab_attacks.log`, `lab_latency_portscan.json`, `lab_latency_dos.json` |
 | Performance T4 (1 000 msg/s, 60 s) | **0 perte, 0 doublon**, latence alerte p95 **0,45 s** / p99 1,2 s | `load_1000eps.json`, `docker_stats_1000eps.txt` |
@@ -29,20 +31,24 @@ Chaque chiffre de ce rapport renvoie à un fichier de preuve de `reports/tests/`
 
 ## 2. Tests unitaires
 
-Dernière exécution le 6 décembre 2026 : **106 tests**.
+Dernière exécution le 6 décembre 2026 : **118 tests**.
 
 | Image | Python | Exécutés | Ignorés (dépendance absente) | Résultat |
 |---|---|---|---|---|
-| `cyberstream/api` | 3.11.9 | 85 | 21 | OK |
-| `cyberstream/ml` | 3.11.9 | 77 | 29 | OK |
-| `cyberstream/flowmeter` | 3.11.9 | 58 | 48 | OK |
+| `cyberstream/api` | 3.11.9 | 92 | 26 | OK |
+| `cyberstream/ml` | 3.11.9 | 87 | 31 | OK |
+| `cyberstream/flowmeter` | 3.11.9 | 67 | 51 | OK |
 
-Chacun des 106 tests passe dans au moins une image. Le seul test ignoré à la fois par `api` et par
+Chacun des 118 tests passe dans au moins une image. Le seul test ignoré à la fois par `api` et par
 `ml` (export des flux inactifs par cicflowmeter) passe dans `flowmeter`.
 
 - **Couverture (image api) : 70 %.** Elle est de 91 % sur `parsers.py`, 97 % sur `incidents.py` et `stats.py`, 100 % sur `signatures.py`.
   `main.py` est à 60 % : les consommateurs Kafka ne tournent pas en test unitaire, ils sont couverts par l'intégration.
 - **Inférence ONNX :** classifieur + autoencodeur en **17 µs par flux**, sur des modèles ONNX construits à la main (`test_inference.py`).
+- **Tests ajoutés le 6 décembre (labo aligné sur le dataset, bug n° 21) :**
+  - `test_cic_java.py` (7 tests, bibliothèque standard seule). Les valeurs attendues sont celles de flux PortScan réels de CIC-IDS2017 (charge utile avec bourrage, en-têtes TCP, premier paquet compté deux fois). S'y ajoutent les conventions Java (écart-type d'échantillon, IAT, `down_up_ratio` entier, active/idle à 5 s), le redécoupage des super-paquets TSO/GRO et UDP ;
+  - `test_services.py` : features exportées par le vrai cicflowmeter à partir de paquets scapy, et fin de flux sur le premier FIN ;
+  - `test_inference.py` : un flux de durée nulle n'est pas noté.
 - **Tests ajoutés le 6 décembre (ML sur CIC-IDS2017) :**
   - `test_inference.py` : transformation log identique à l'entraînement, seuils lus dans `metadata.json`, fichiers ONNX nommés par version, version incohérente refusée (dimensions, transformation ou seuils) avec l'ancienne qui reste active ;
   - `test_ml_prepare.py` : horodatages sur 12 h sans AM/PM, découpage chronologique sans fuite, flux contradictoires, choix d'un seuil sous un budget de faux positifs ;
@@ -221,6 +227,8 @@ Et une amélioration d'usage : un filtre `?ip=` sur `/api/incidents`, parce qu'a
 - 2 830 696 flux lus, 2 198 955 uniques, 7 classes ;
 - découpage **chronologique** par (jour, label d'origine), 70/15/15, avec une purge de 1 % aux frontières ;
 - 511 flux contradictoires retirés de l'entraînement ;
+- 9 features non reproductibles par le labo exclues (`features.NOT_REPRODUCIBLE`) : fenêtres TCP initiales et drapeaux TCP ;
+- flux de durée nulle non notés : le dataset n'en contient aucun ;
 - transformation log signée puis standardisation, avec le même code dans Flink ;
 - seuils **par classe** calibrés sur la validation sous un budget de faux positifs (`ml/calibrate.py`) ;
 - évaluation sur le test (`ml/evaluate.py`), que ni l'entraînement ni la calibration n'ont vu.
@@ -228,19 +236,20 @@ Et une amélioration d'usage : un filtre `?ip=` sur `/api/incidents`, parce qu'a
 | Mesure (test, 307 863 flux) | Résultat | Preuve |
 |---|---|---|
 | Cohérence évaluation par lots / `Detector.detect()` (code du job) | **0 divergence** sur 300 flux | `evaluation.json` |
-| Classifieur XGBoost | macro-F1 **0,825**, F1 pondéré 0,986 ; F1 de 0,30 (PortScan) à 0,997 (DDoS) | `evaluation.md`, `confusion_deployed.png` |
-| Décision, seuils du cahier (0,6 / 0,9 / p99) | 1,30 % de faux positifs, soit 936 alertes/h à 20 flux/s ; 93,1 % des flux d'attaque alertés | `evaluation.md` |
-| Décision, **seuils par classe (déployés)** | **0,12 %** de faux positifs (86 alertes/h), précision des alertes **99,2 %** ; fenêtres « hôte légitime × minute » avec fausse alerte : **7,4 % → 1,0 %** | `evaluation.md` |
-| Seuil global au même budget | même taux de faux positifs, mais Bot tombe à 34 %, contre 91 % avec les seuils par classe | `calibration.json`, `evaluation.md` |
-| Découpage aléatoire au lieu de chronologique | macro-F1 0,944 : **+0,12 de score illusoire** | `split_comparison.md` |
-| Ablation `init_bwd_win_byts` (artefact du réseau de capture) | avec : 0,744 ; sans les features de fenêtre TCP : **0,825** | `ablation/` |
-| Références | MLP 0,761, Random Forest 0,601 | `../model_comparison.md` |
-| Autoencodeur | AUC 0,941. Au p99 : 1,2 % de faux positifs, 28 % des attaques signalées ; au seuil calibré : 0,06 % de faux positifs | `evaluation.md`, `ae_threshold_sweep.png` |
+| Classifieur XGBoost | macro-F1 **0,815**, F1 pondéré 0,986 ; F1 de 0,30 (PortScan) à 0,996 (DDoS) | `evaluation.md`, `confusion_deployed.png` |
+| Décision, seuils du cahier (0,6 / 0,9 / p99) | 0,62 % de faux positifs, soit 446 alertes/h à 20 flux/s ; 92,9 % des flux d'attaque alertés | `evaluation.md` |
+| Décision, **seuils par classe (déployés)** | **0,090 %** de faux positifs (65 alertes/h), précision des alertes **99,4 %**, 87,7 % des flux d'attaque alertés ; fenêtres « hôte légitime × minute » avec fausse alerte : **5,0 % → 0,76 %** | `evaluation.md` |
+| Seuil global au même budget | même taux de faux positifs, mais Bot tombe à 31 %, contre 74 % avec les seuils par classe | `calibration.json`, `evaluation.md` |
+| Découpage aléatoire au lieu de chronologique | macro-F1 0,944 : **+0,13 de score illusoire** | `split_comparison.md` |
+| Ablation des features non reproductibles | avec `init_bwd_win_byts` : 0,744 ; sans les features de fenêtre TCP : 0,825 ; sans non plus les drapeaux TCP (déployé) : **0,815** | `ablation/` |
+| Références | MLP 0,750, Random Forest 0,602 | `../model_comparison.md` |
+| Autoencodeur | AUC 0,919. Au p99 : 0,53 % de faux positifs, 3,2 % des attaques signalées ; au seuil calibré : 0,031 % de faux positifs | `evaluation.md`, `ae_threshold_sweep.png` |
 | Attaque jamais vue (Bot retiré de l'entraînement) | XGBoost : 100 % classés Normal ; autoencodeur : **0 %** au p99 (94,6 % avec l'artefact) | `../xgboost_holdout_Bot.json`, `../autoencoder.json` |
 | **Rejeu étiqueté dans la stack** (`test_ml_replay.py`) | **210/210** décisions de Flink identiques à l'évaluation hors ligne, une IP par flux | `ml_replay.md` |
+| **Labo réel** (`scenario_full.sh`, flowmeter aligné) | scan nmap : **73/73** flux complets classés PortScan, alerte high **6 s avant R3** (0/114 avant l'alignement) ; injections sqlmap et force brute hydra classées Normal (R5, R1 et R2 les détectent) ; plus aucune fausse anomalie de l'autoencodeur | `lab_demo_ml.json` (bug n° 21) |
 
 **Constats :**
-- La calibration par classe divise les fausses alertes par 10 sans sacrifier les classes rares.
+- La calibration par classe divise les fausses alertes par 7 sans sacrifier les classes rares.
 - Le résultat « zéro-day » du premier essai (94,6 % de Bot signalés par l'autoencodeur) reposait sur un artefact du jeu de données, que l'ablation a mis au jour.
 - Avec des features honnêtes, ni T5 (macro-F1 ≥ 0,95) ni T6 (rappel ≥ 0,80 sur l'attaque jamais vue) ne sont atteints. Ces chiffres sont conservés tels quels.
 
@@ -278,8 +287,9 @@ Les doublons rejoués dans Kafka (at-least-once) sont neutralisés par l'`event_
 | Angles morts restants | — | B9–B11 (juste sous les seuils R3 / R6), B12 (agent sqlmap sur requête anodine) |
 | Faux positifs ML (6 000 flux Normal rejoués) | 217 (3,6 %) | 205 (3,4 %) : modèle synthétique |
 | Idem avec les modèles CIC-IDS2017 et seuils par classe (6 déc., série 185) | — | **5** (0,08 %) : 3 Anomaly, 1 WebAttack, 1 PortScan |
+| Idem, modèles déployés sans drapeaux TCP et labo aligné (6 déc., série 18) | — | **7** (0,12 %) : 3 DoS, 2 DDoS, 1 PortScan, 1 Bot |
 
-Le trafic du labo bénin a donné 28 alertes ML au 1er passage, 0 au 2e et 0 au 3e (modèles CIC-IDS2017). Ce chiffre dépend de ce que fait le générateur pendant la fenêtre d'observation. Les alertes sont comptées après la déduplication du job 2. Les scénarios A3 et B donnent les mêmes verdicts qu'au 2e passage.
+Le trafic du labo bénin a donné 28 alertes ML au 1er passage, puis 0 aux 2e, 3e et 4e (modèles CIC-IDS2017, puis labo aligné). Ce chiffre dépend de ce que fait le générateur pendant la fenêtre d'observation. Les alertes sont comptées après la déduplication du job 2. Les scénarios A3 et B donnent les mêmes verdicts qu'au 2e passage.
 
 ### 9.6 P1.4 — Protection de l'API et de la console
 
@@ -343,6 +353,7 @@ Objectif < 5 s atteint à tous les paliers, sans perte. À 5 000 lignes/s, le Ta
 | 18 | SQLi double encodée ou commentée, traversée, injection de commande non vues | décodage unique, pas de familles Traversal / CmdInjection | décodage répété, commentaires retirés, 2 familles ajoutées à R5 |
 | 19 | Après un redémarrage brutal du PC, les 3 jobs Flink resoumis **en boucle**, toujours en échec (`EOFException`) | le dernier checkpoint de chaque job avait un `_metadata` vide (écriture interrompue), et un seul checkpoint était gardé | `submit.sh` écarte un checkpoint vide ou illisible et reprend du précédent ; `state.checkpoints.num-retained: 3` ; vérifié le 6 décembre : reprise des 3 jobs |
 | 20 | Le classifieur et l'autoencodeur semblaient détecter Bot, même jamais vu (94,6 %) | feature `init_bwd_win_byts` propre au réseau de capture de CIC-IDS2017 | feature exclue (ablation) ; les résultats honnêtes sont publiés (9.1) |
+| 21 | Le classifieur classait en Normal les 114 flux d'un scan nmap du labo (probabilité de PortScan < 1e-5). Il reconnaît pourtant PortScan sur le test de CIC-IDS2017. L'autoencodeur levait de fausses anomalies sur les flux HTTP et SSH | **écart entre entraînement et production** : cicflowmeter 0.1.9 (labo) ne calcule pas les features comme le CICFlowMeter Java du dataset. Il mesure la trame au lieu de la charge utile et prend l'en-tête IP au lieu de l'en-tête TCP. Il calcule des écarts-types de population et ne redécoupe pas les super-paquets TSO/GRO (trames jusqu'à 5 814 octets). Les drapeaux TCP du dataset ne sont pas reproductibles | `ingestion/netflow/cic_java.py` recalcule les features selon les conventions Java (bourrage Ethernet et premier paquet compté deux fois compris), avec des tests dont les valeurs attendues viennent de flux réels du dataset. Le flux est terminé sur le premier FIN. Les 7 features de drapeaux sont retirées et les modèles ré-entraînés. Les flux de durée nulle ne sont pas notés. **Vérifié** : les 72 flux complets d'un scan ont exactement la signature des flux PortScan du dataset ; pendant la démo, 73/73 sont classés PortScan (`lab_demo_ml.json`) |
 
 ### 9.10 Limites connues
 
@@ -350,15 +361,10 @@ Objectif < 5 s atteint à tous les paliers, sans perte. À 5 000 lignes/s, le Ta
   - PortScan peu précis (la fin des DoS lents ressemble à un scan) ;
   - DoS Hulk moins bien reconnu en fin d'attaque (dérive temporelle) ;
   - attaque jamais vue (Bot) non détectée par l'autoencodeur sans l'artefact du jeu de données ;
-  - les features de CICFlowMeter (Python 0.1.9) dans le labo diffèrent de celles du CICFlowMeter Java de CIC-IDS2017 : sur le labo, ce sont les règles CEP qui portent la détection.
-    - **Mesuré le 6 décembre** (`scenario_full.sh`) : R3, R5, R4, R1 et R2 se déclenchent, mais le classifieur classe les 114 flux du scan en Normal (probabilité de PortScan inférieure à 1e-5).
-    - **Cause, vérifiée dans le code de la bibliothèque et dans les données** :
-      - tailles de trame entière au lieu de la charge utile (CIC compte même le bourrage Ethernet : 6 octets pour un RST) ;
-      - en-tête IP (20 octets) au lieu de l'en-tête TCP avec options ;
-      - écart-type de population au lieu de l'écart-type d'échantillon ;
-      - premier paquet compté deux fois dans les statistiques globales de CIC ;
-      - compteurs de drapeaux TCP de CIC binaires et incohérents avec les vrais drapeaux.
-    - Le flowmeter ne capte qu'environ 5 % des sondes d'un scan nmap `-T4` : la capture scapy perd des paquets.
+  - labo aligné sur le CICFlowMeter du dataset (bug n° 21), mais trois écarts subsistent :
+    - la capture scapy perd des paquets au-delà de quelques milliers par seconde. Sur un scan nmap `-T4`, 115 flux sur 188 n'ont qu'un paquet et ne sont pas notés ;
+    - un flux est exporté après 3 s d'inactivité ou 30 s de durée, contre 120 s dans CICFlowMeter ;
+    - hydra et sqlmap ne produisent pas les flux de Patator et de Selenium (outils du dataset) : le classifieur ne les reconnaît pas. R1, R2 et R5 les détectent.
 - **Seuils fixes** : B9–B11 passent juste sous R3 et R6. La corrélation multi-sources ne voit que ce qui a déjà déclenché une alerte. Une détection « lente » demanderait des fenêtres longues ou des seuils adaptatifs par IP.
 - **Threat intel de démonstration** : `config/threat-intel/lab-demo.csv` marque l'attaquant du labo (172.30.0.66) en confiance haute. Ses incidents sont donc relevés d'un niveau. Les vraies listes s'obtiennent par `scripts/update_threat_intel.py`, qui télécharge et n'est donc pas lancé automatiquement.
 - **Réponse** : seul le blocage d'IP sur les deux cibles du labo est automatisé (pare-feu side-car). Les autres actions du playbook restent des recommandations.
@@ -373,7 +379,8 @@ docker compose --profile tests run --rm -T tester python tests/integration/load_
 docker compose --profile tests run --rm -T tester python tests/integration/test_r4_filter.py
 bash tests/integration/stress.sh                    # paliers 1000 à 8000 msg/s, puis panne du TaskManager
 docker run --rm -v "${PWD}:/w" -w /w cyberstream/api:0.1 python -m unittest discover -s tests
-docker compose run --rm ml python ml/prepare_dataset.py --exclude init_fwd_win_byts,init_bwd_win_byts
+docker run --rm -v "${PWD}:/w" -w /w --entrypoint python cyberstream/flowmeter:0.1 -m unittest discover -s tests
+docker compose run --rm ml python ml/prepare_dataset.py                # sans les features de features.NOT_REPRODUCIBLE
 docker compose run --rm ml python ml/train_xgb.py                       # puis --holdout Bot, --drop <features>
 docker compose run --rm ml python ml/train_autoencoder.py --holdout Bot
 docker compose run --rm ml python ml/calibrate.py                       # seuils choisis sur la validation

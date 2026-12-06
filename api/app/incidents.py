@@ -264,6 +264,12 @@ class IncidentStore:
         items.sort(key=lambda i: (i.status in CLOSED, -rank(i.severity), -i.last_seen_ms))
         return [i.to_dict() for i in items[:limit]]
 
+    def counts(self) -> dict[str, int]:
+        """Incidents ouverts et total, sur tout le magasin. La console ne reçoit que les 200
+        premiers incidents (listing) : ses compteurs viennent d'ici, pas de sa liste."""
+        closed = sum(1 for i in self.incidents.values() if i.status in CLOSED)
+        return {"open": len(self.incidents) - closed, "total": len(self.incidents)}
+
     def _prune(self) -> None:
         while len(self.incidents) > MAX_INCIDENTS:
             old_id, old = self.incidents.popitem(last=False)

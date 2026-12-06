@@ -85,6 +85,7 @@ code, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
   gap: 10px;
 }
 .panel-head h2 { margin: 0; font-size: 13px; font-weight: 600; }
+.feed-count { font-weight: 400; color: var(--muted); }
 .toggle { color: var(--muted); font-size: 12px; display: flex; gap: 6px; align-items: center; cursor: pointer; }
 
 /* ---------------------------------------------------------------- fil */

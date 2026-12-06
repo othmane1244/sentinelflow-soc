@@ -64,6 +64,15 @@ class IncidentStoreTest(unittest.TestCase):
         store.ingest(alert("a3", 20, severity="medium", ip="10.0.0.3"))
         self.assertEqual([i["severity"] for i in store.listing()], ["critical", "medium", "low"])
 
+    def test_counts_are_not_capped_by_listing(self):
+        """La console ne reçoit que 200 incidents (listing) : ses compteurs viennent de counts()."""
+        store = IncidentStore()
+        for n in range(250):
+            store.ingest(alert(f"a{n}", n, ip=f"10.0.{n // 200}.{n % 200 + 1}"))
+        store.set_status(store.listing()[0]["id"], "resolved")
+        self.assertEqual(len(store.listing()), 200)
+        self.assertEqual(store.counts(), {"open": 249, "total": 250})
+
     def test_duplicate_after_close_is_still_ignored(self):
         store = IncidentStore()
         incident, _ = store.ingest(alert("a1", 0))

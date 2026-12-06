@@ -105,6 +105,24 @@ du README), réglage des seuils, entraînement sur le vrai dataset, lot fédér�
   - Pourquoi on reproduit un bug de l'outil d'origine (bourrage, premier paquet compté deux
     fois) au lieu de le corriger.
 
+### 2026-12-06 · Compteur d'incidents de la console (Claude)
+
+- **Constat.** Au lancement de la démo, la tuile « Incidents ouverts » affiche 200, alors que
+  l'API compte 627 incidents ouverts.
+- **Diagnostic.** La console comptait les incidents de sa propre liste. Or, à la connexion,
+  le snapshot de la WebSocket n'en envoie que 200 : les plus prioritaires. Après la
+  correction, le navigateur affichait encore l'ancienne console, car `index.html` était servi
+  sans `Cache-Control`.
+- **Correctif.**
+  - L'API ajoute le nombre réel d'incidents ouverts et le total (`incident_counts`) aux
+    statistiques qu'elle envoie chaque seconde, ainsi qu'à `/api/stats`.
+  - La tuile affiche ce nombre. La liste garde sa limite de 200 et indique « 200 affichés sur 627 ».
+  - nginx demande de revalider `index.html` à chaque chargement. Les scripts, aux noms
+    hachés, sont gardés un an.
+- **À savoir expliquer.**
+  - Pourquoi un compteur doit venir du serveur et non de la liste affichée.
+  - Pourquoi `expires` et pas `add_header` dans une `location` nginx.
+
 ## Parties réécrites ou vérifiées par l'équipe
 
 | Fichier / module | Membre | Vérification ou modification | Date |
@@ -128,3 +146,4 @@ Une ou deux réponses courtes par membre, dans ses propres mots :
 11. Pourquoi une décision de blocage est-elle signée (HMAC) ? Que se passe-t-il si quelqu'un écrit directement dans le topic `response-actions` ?
 12. Pourquoi « alert(user) » n'est-il plus une attaque XSS, alors que « alert(1) » l'est ? Quel compromis cela représente-t-il ?
 13. Pourquoi le classifieur ne voyait-il pas le scan du labo alors qu'il détecte PortScan sur le test de CIC-IDS2017 ? Comment l'a-t-on prouvé, puis corrigé ?
+14. Pourquoi la tuile « Incidents ouverts » plafonnait-elle à 200 ? Pourquoi `index.html` doit-il être revalidé à chaque chargement, alors que les scripts peuvent être gardés un an ?

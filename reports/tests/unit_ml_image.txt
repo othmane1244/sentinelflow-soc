@@ -4,6 +4,8 @@ test_failed_background_task_is_restarted_and_reported (test_api.ApiTest.test_fai
 test_health (test_api.ApiTest.test_health) ... skipped 'fastapi / httpx / aiokafka absents'
 test_incident_listing_and_grouping (test_api.ApiTest.test_incident_listing_and_grouping) ... skipped 'fastapi / httpx / aiokafka absents'
 test_ip_prefix_filter (test_api.ApiTest.test_ip_prefix_filter) ... skipped 'fastapi / httpx / aiokafka absents'
+test_open_count_is_not_capped_by_the_snapshot (test_api.ApiTest.test_open_count_is_not_capped_by_the_snapshot)
+La tuile « Incidents ouverts » affichait 200 avec 627 incidents ouverts : elle comptait ... skipped 'fastapi / httpx / aiokafka absents'
 test_patch_refused_while_rebuilding (test_api.ApiTest.test_patch_refused_while_rebuilding) ... skipped 'fastapi / httpx / aiokafka absents'
 test_patch_status (test_api.ApiTest.test_patch_status) ... skipped 'fastapi / httpx / aiokafka absents'
 test_stats_and_metrics (test_api.ApiTest.test_stats_and_metrics) ... skipped 'fastapi / httpx / aiokafka absents'
@@ -59,6 +61,8 @@ test_progression_scan_then_access (test_correlation.KillChainTest.test_progressi
 test_single_stage_is_not_progression (test_correlation.KillChainTest.test_single_stage_is_not_progression) ... ok
 test_after_5_minutes_new_incident (test_incidents.IncidentStoreTest.test_after_5_minutes_new_incident) ... ok
 test_closed_incident_does_not_absorb (test_incidents.IncidentStoreTest.test_closed_incident_does_not_absorb) ... ok
+test_counts_are_not_capped_by_listing (test_incidents.IncidentStoreTest.test_counts_are_not_capped_by_listing)
+La console ne reçoit que 200 incidents (listing) : ses compteurs viennent de counts(). ... ok
 test_dedup_memory_is_bounded (test_incidents.IncidentStoreTest.test_dedup_memory_is_bounded) ... ok
 test_duplicate_after_close_is_still_ignored (test_incidents.IncidentStoreTest.test_duplicate_after_close_is_still_ignored) ... ok
 test_duplicate_alert_is_ignored (test_incidents.IncidentStoreTest.test_duplicate_alert_is_ignored) ... ok
@@ -91,9 +95,9 @@ ok
 test_decision_thresholds_come_from_metadata (test_inference.DetectorTest.test_decision_thresholds_come_from_metadata) ... ok
 test_hot_reload_on_new_version (test_inference.DetectorTest.test_hot_reload_on_new_version) ... ok
 test_inference_latency (test_inference.DetectorTest.test_inference_latency) ... 
-  inférence classifieur + autoencodeur : 21 µs / flux
+  inférence classifieur + autoencodeur : 25 µs / flux
 ok
-test_invalid_models_at_start_do_not_raise (test_inference.DetectorTest.test_invalid_models_at_start_do_not_raise) ... modèles de /tmp/tmp32tqavsm invalides : pas d'inférence ML tant qu'ils ne sont pas corrigés
+test_invalid_models_at_start_do_not_raise (test_inference.DetectorTest.test_invalid_models_at_start_do_not_raise) ... modèles de /tmp/tmpohuw1doe invalides : pas d'inférence ML tant qu'ils ne sont pas corrigés
 Traceback (most recent call last):
   File "/w/common/cyberstream_common/inference.py", line 60, in __init__
     self._try_load()
@@ -194,6 +198,6 @@ L'ancienne file de 200 000 entrées plafonnait le compte de la dernière heure. 
 test_snapshot (test_services.StatsTest.test_snapshot) ... skipped 'prometheus_client absent'
 
 ----------------------------------------------------------------------
-Ran 118 tests in 1.807s
+Ran 120 tests in 1.760s
 
-OK (skipped=31)
+OK (skipped=32)

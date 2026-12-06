@@ -90,12 +90,22 @@ function SeverityBadge({ severity }) {
   return <span className={`badge sev-${severity}`}>{SEVERITY_LABEL[severity] || severity}</span>;
 }
 
-function AlertFeed({ incidents, selectedId, onSelect, fresh, showClosed, setShowClosed }) {
+function AlertFeed({ incidents, total, selectedId, onSelect, fresh, showClosed, setShowClosed }) {
   const now = Date.now();
   return (
     <section className="panel feed">
       <div className="panel-head">
-        <h2>Alertes en direct</h2>
+        <h2>
+          Alertes en direct
+          {total > incidents.length && (
+            <span
+              className="feed-count"
+              title="La console reçoit les 200 incidents prioritaires (critiques et récents en tête). Le total vient de l'API."
+            >
+              {" "}· {fmtNum(incidents.length)} affichés sur {fmtNum(total)}
+            </span>
+          )}
+        </h2>
         <label className="toggle">
           <input type="checkbox" checked={showClosed} onChange={(e) => setShowClosed(e.target.checked)} />
           Afficher les incidents clos
@@ -599,7 +609,11 @@ function Console({ session, onExpired }) {
 
   const all = useMemo(() => sortIncidents(Object.values(incidents)), [incidents]);
   const visible = useMemo(() => (showClosed ? all : all.filter((i) => !CLOSED.has(i.status))), [all, showClosed]);
-  const openCount = all.length - all.filter((i) => CLOSED.has(i.status)).length;
+  // La console ne reçoit que les 200 premiers incidents : les comptes viennent de l'API,
+  // qui les envoie chaque seconde avec ses statistiques. La liste locale ne sert qu'en secours.
+  const counts = stats?.incident_counts;
+  const openCount = counts ? counts.open : all.length - all.filter((i) => CLOSED.has(i.status)).length;
+  const feedTotal = counts ? (showClosed ? counts.total : counts.open) : visible.length;
   // Le détail reste sur l'incident choisi : sans cela il sauterait à chaque nouvelle alerte en tête du fil.
   useEffect(() => {
     if (!incidents[selectedId] && visible.length) setSelectedId(visible[0].id);
@@ -613,6 +627,7 @@ function Console({ session, onExpired }) {
       <main className="main">
         <AlertFeed
           incidents={visible}
+          total={feedTotal}
           selectedId={selected?.id}
           onSelect={setSelectedId}
           fresh={fresh}

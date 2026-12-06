@@ -255,11 +255,17 @@ async def count_events() -> None:
         await consumer.stop()
 
 
+def stats_payload() -> dict:
+    """Statistiques de la console, avec le nombre réel d'incidents : le snapshot de la
+    WebSocket n'envoie que les 200 premiers, et la tuile « Incidents ouverts » plafonnait à 200."""
+    return {**stats.snapshot(), "incident_counts": store.counts()}
+
+
 async def push_stats() -> None:
     while True:
         await asyncio.sleep(1)
         if hub.clients:
-            await hub.send({"type": "stats", "data": stats.snapshot()})
+            await hub.send({"type": "stats", "data": stats_payload()})
 
 
 TASK_ERRORS: dict[str, tuple[float, str]] = {}   # tâche -> (instant, dernière erreur)
@@ -523,7 +529,7 @@ async def threat_intel_status(_claims: dict = viewer) -> dict:
 
 @app.get("/api/stats")
 async def get_stats(_claims: dict = viewer) -> dict:
-    return stats.snapshot()
+    return stats_payload()
 
 
 @app.get("/metrics")
@@ -548,7 +554,7 @@ async def websocket(ws: WebSocket) -> None:
     try:
         await ws.send_text(json.dumps({"type": "snapshot", "data": {
             "incidents": store.listing(), "campaigns": correlator.listing(),
-            "stats": stats.snapshot()}}, default=str))
+            "stats": stats_payload()}}, default=str))
         while True:
             await ws.receive_text()  # la console n'envoie rien ; on détecte la déconnexion
     except WebSocketDisconnect:

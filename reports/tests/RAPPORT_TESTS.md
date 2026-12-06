@@ -14,7 +14,7 @@ Chaque chiffre de ce rapport renvoie à un fichier de preuve de `reports/tests/`
 
 | Campagne | Résultat | Preuve |
 |---|---|---|
-| Tests unitaires | **118 tests, 0 échec** (répartis sur les images api, ml et flowmeter, 6 décembre) ; couverture 70 % (image api, 5 décembre) | `unit_api_image.txt`, `unit_ml_image.txt`, `unit_flowmeter_image.txt`, `unit_host.txt` |
+| Tests unitaires | **120 tests, 0 échec** (répartis sur les images api, ml et flowmeter, 6 décembre) ; couverture 70 % (image api, 5 décembre) | `unit_api_image.txt`, `unit_ml_image.txt`, `unit_flowmeter_image.txt`, `unit_host.txt` |
 | Intégration bout en bout (injection Kafka) | **13/13 vérifications × 5 exécutions** (R1–R6, EF-05/06/07/12, API) | `integration_run1..5.json/.log` |
 | Intégration labo réel (hydra, nmap, sqlmap, ab) | Détections R1, R2, R3, R5, R6 et ML ; R3 à **10,3 s** sur vrai nmap (30 s avant correctif) | `lab_attacks.log`, `lab_latency_portscan.json`, `lab_latency_dos.json` |
 | Performance T4 (1 000 msg/s, 60 s) | **0 perte, 0 doublon**, latence alerte p95 **0,45 s** / p99 1,2 s | `load_1000eps.json`, `docker_stats_1000eps.txt` |
@@ -31,20 +31,24 @@ Chaque chiffre de ce rapport renvoie à un fichier de preuve de `reports/tests/`
 
 ## 2. Tests unitaires
 
-Dernière exécution le 6 décembre 2026 : **118 tests**.
+Dernière exécution le 6 décembre 2026 : **120 tests**.
 
 | Image | Python | Exécutés | Ignorés (dépendance absente) | Résultat |
 |---|---|---|---|---|
-| `cyberstream/api` | 3.11.9 | 92 | 26 | OK |
-| `cyberstream/ml` | 3.11.9 | 87 | 31 | OK |
-| `cyberstream/flowmeter` | 3.11.9 | 67 | 51 | OK |
+| `cyberstream/api` | 3.11.9 | 94 | 26 | OK |
+| `cyberstream/ml` | 3.11.9 | 88 | 32 | OK |
+| `cyberstream/flowmeter` | 3.11.9 | 68 | 52 | OK |
 
-Chacun des 118 tests passe dans au moins une image. Le seul test ignoré à la fois par `api` et par
-`ml` (export des flux inactifs par cicflowmeter) passe dans `flowmeter`.
+Chacun des 120 tests passe dans au moins une image. Les 3 tests ignorés à la fois par `api` et
+par `ml` portent sur la capture par cicflowmeter : export des flux inactifs, features alignées sur
+le dataset et fin de flux sur le premier FIN. Ils passent dans `flowmeter`.
 
 - **Couverture (image api) : 70 %.** Elle est de 91 % sur `parsers.py`, 97 % sur `incidents.py` et `stats.py`, 100 % sur `signatures.py`.
   `main.py` est à 60 % : les consommateurs Kafka ne tournent pas en test unitaire, ils sont couverts par l'intégration.
 - **Inférence ONNX :** classifieur + autoencodeur en **17 µs par flux**, sur des modèles ONNX construits à la main (`test_inference.py`).
+- **Tests ajoutés le 6 décembre (compteur d'incidents de la console, bug n° 22) :**
+  - `test_incidents.py` : `counts()` compte tous les incidents ouverts, au-delà des 200 que renvoie la liste ;
+  - `test_api.py` : avec 205 incidents ouverts, le snapshot de la WebSocket envoie 200 incidents, et ses statistiques en annoncent 205, comme `/api/stats`.
 - **Tests ajoutés le 6 décembre (labo aligné sur le dataset, bug n° 21) :**
   - `test_cic_java.py` (7 tests, bibliothèque standard seule). Les valeurs attendues sont celles de flux PortScan réels de CIC-IDS2017 (charge utile avec bourrage, en-têtes TCP, premier paquet compté deux fois). S'y ajoutent les conventions Java (écart-type d'échantillon, IAT, `down_up_ratio` entier, active/idle à 5 s), le redécoupage des super-paquets TSO/GRO et UDP ;
   - `test_services.py` : features exportées par le vrai cicflowmeter à partir de paquets scapy, et fin de flux sur le premier FIN ;
@@ -354,6 +358,8 @@ Objectif < 5 s atteint à tous les paliers, sans perte. À 5 000 lignes/s, le Ta
 | 19 | Après un redémarrage brutal du PC, les 3 jobs Flink resoumis **en boucle**, toujours en échec (`EOFException`) | le dernier checkpoint de chaque job avait un `_metadata` vide (écriture interrompue), et un seul checkpoint était gardé | `submit.sh` écarte un checkpoint vide ou illisible et reprend du précédent ; `state.checkpoints.num-retained: 3` ; vérifié le 6 décembre : reprise des 3 jobs |
 | 20 | Le classifieur et l'autoencodeur semblaient détecter Bot, même jamais vu (94,6 %) | feature `init_bwd_win_byts` propre au réseau de capture de CIC-IDS2017 | feature exclue (ablation) ; les résultats honnêtes sont publiés (9.1) |
 | 21 | Le classifieur classait en Normal les 114 flux d'un scan nmap du labo (probabilité de PortScan < 1e-5). Il reconnaît pourtant PortScan sur le test de CIC-IDS2017. L'autoencodeur levait de fausses anomalies sur les flux HTTP et SSH | **écart entre entraînement et production** : cicflowmeter 0.1.9 (labo) ne calcule pas les features comme le CICFlowMeter Java du dataset. Il mesure la trame au lieu de la charge utile et prend l'en-tête IP au lieu de l'en-tête TCP. Il calcule des écarts-types de population et ne redécoupe pas les super-paquets TSO/GRO (trames jusqu'à 5 814 octets). Les drapeaux TCP du dataset ne sont pas reproductibles | `ingestion/netflow/cic_java.py` recalcule les features selon les conventions Java (bourrage Ethernet et premier paquet compté deux fois compris), avec des tests dont les valeurs attendues viennent de flux réels du dataset. Le flux est terminé sur le premier FIN. Les 7 features de drapeaux sont retirées et les modèles ré-entraînés. Les flux de durée nulle ne sont pas notés. **Vérifié** : les 72 flux complets d'un scan ont exactement la signature des flux PortScan du dataset ; pendant la démo, 73/73 sont classés PortScan (`lab_demo_ml.json`) |
+| 22 | La tuile « Incidents ouverts » de la console affichait 200, puis 201, alors que l'API comptait 627 incidents ouverts | la console comptait les incidents de sa liste. Or, à la connexion, le snapshot de la WebSocket n'en envoie que 200 : les prioritaires, critiques et récents en tête | l'API ajoute le compte réel (`incident_counts`) aux statistiques qu'elle envoie chaque seconde, ainsi qu'à `/api/stats`. La tuile affiche ce compte et la liste indique « 200 affichés sur 627 ». **Vérifié** dans la console : 627 |
+| 23 | Après une mise à jour, le navigateur gardait l'ancienne console | `index.html` était servi sans `Cache-Control`. Le navigateur le réutilisait sans revalider (cache heuristique), et il pointait vers l'ancien script | `expires -1` sur `index.html` (`Cache-Control: no-cache`) et `expires 1y` sur les scripts aux noms hachés. On utilise `expires` plutôt que `add_header`, qui aurait annulé les en-têtes de sécurité du serveur. **Vérifié** : en-têtes de cache et de sécurité présents |
 
 ### 9.10 Limites connues
 

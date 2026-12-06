@@ -145,6 +145,18 @@ class ApiTest(unittest.TestCase):
             self.assertEqual(msg["type"], "snapshot")
             self.assertEqual(len(msg["data"]["incidents"]), 1)
 
+    def test_open_count_is_not_capped_by_the_snapshot(self):
+        """La tuile « Incidents ouverts » affichait 200 avec 627 incidents ouverts : elle comptait
+        la liste du snapshot, limitée à 200. Le compte réel part maintenant avec les statistiques."""
+        for n in range(205):
+            self.main.store.ingest(alert(f"a{n}", ip=f"198.51.100.{n + 1}"))
+        token = self.client.headers["Authorization"][7:]
+        with self.client.websocket_connect("/ws", subprotocols=["soc.bearer", token]) as ws:
+            data = ws.receive_json()["data"]
+        self.assertEqual(len(data["incidents"]), 200)
+        self.assertEqual(data["stats"]["incident_counts"], {"open": 205, "total": 205})
+        self.assertEqual(self.client.get("/api/stats").json()["incident_counts"], {"open": 205, "total": 205})
+
 
 @unittest.skipUnless(DEPS, "fastapi / httpx / aiokafka absents")
 class SecurityTest(unittest.TestCase):

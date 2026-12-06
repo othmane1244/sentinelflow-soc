@@ -97,6 +97,8 @@ test_same_features_with_two_labels (test_ml_prepare.ContradictoryTest.test_same_
 test_monday_format_with_seconds (test_ml_prepare.ParseTimeTest.test_monday_format_with_seconds) ... skipped 'numpy / pandas absents'
 test_twelve_hour_clock_without_am_pm (test_ml_prepare.ParseTimeTest.test_twelve_hour_clock_without_am_pm) ... skipped 'numpy / pandas absents'
 test_unreadable_timestamp_is_nat (test_ml_prepare.ParseTimeTest.test_unreadable_timestamp_is_nat) ... skipped 'numpy / pandas absents'
+test_incident_explanation_names_the_source (test_p2.ExplainTest.test_incident_explanation_names_the_source)
+Bug #25 : les alertes gardées par l'incident n'ont pas d'IP source, et l'explication ... ok
 test_incident_summary_and_auto_actions (test_p2.ExplainTest.test_incident_summary_and_auto_actions) ... ok
 test_ml_explanation (test_p2.ExplainTest.test_ml_explanation) ... ok
 test_rule_explanations_cite_threshold_and_evidence (test_p2.ExplainTest.test_rule_explanations_cite_threshold_and_evidence) ... ok
@@ -118,16 +120,20 @@ test_ip_exact_and_most_specific_cidr (test_p2.ThreatIntelTest.test_ip_exact_and_
 test_idle_flow_is_exported (test_services.FlowSessionPatchTest.test_idle_flow_is_exported) ... ok
 test_convert_csv_row (test_services.FlowShipperTest.test_convert_csv_row) ... ok
 test_converted_flow_is_accepted_by_parser (test_services.FlowShipperTest.test_converted_flow_is_accepted_by_parser) ... ok
+test_flow_marker_reaches_the_event_but_not_the_model (test_services.FlowShipperTest.test_flow_marker_reaches_the_event_but_not_the_model)
+first_pkt_ack (bug n° 24) traverse la normalisation pour R3, hors des features du modèle. ... ok
 test_kafka_codecs_available (test_services.IndexerTest.test_kafka_codecs_available)
 Un lot lz4 dans un topic ne doit pas arrêter l'indexeur ni l'API. ... skipped 'httpx / aiokafka absents'
 test_routing_and_ids (test_services.IndexerTest.test_routing_and_ids) ... skipped 'httpx / aiokafka absents'
 test_flow_is_closed_on_first_fin (test_services.JavaFeaturesPatchTest.test_flow_is_closed_on_first_fin) ... ok
+test_flow_starting_with_syn_ack_is_marked (test_services.JavaFeaturesPatchTest.test_flow_starting_with_syn_ack_is_marked)
+Sous charge, la capture perd des SYN : le flux commence par le SYN-ACK du serveur. ... ok
 test_scan_probe_has_dataset_values (test_services.JavaFeaturesPatchTest.test_scan_probe_has_dataset_values) ... ok
 test_counts_are_exact_beyond_200k (test_services.StatsTest.test_counts_are_exact_beyond_200k)
 L'ancienne file de 200 000 entrées plafonnait le compte de la dernière heure. ... skipped 'prometheus_client absent'
 test_snapshot (test_services.StatsTest.test_snapshot) ... skipped 'prometheus_client absent'
 
 ----------------------------------------------------------------------
-Ran 120 tests in 1.517s
+Ran 123 tests in 1.400s
 
 OK (skipped=52)

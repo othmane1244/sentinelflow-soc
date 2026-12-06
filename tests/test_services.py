@@ -48,6 +48,23 @@ class FlowShipperTest(unittest.TestCase):
         self.assertEqual((kind, key), ("ok", "172.30.0.66"))
         self.assertEqual(json.loads(payload)["protocol"], "TCP")
 
+    def test_flow_marker_reaches_the_event_but_not_the_model(self):
+        """first_pkt_ack (bug n° 24) traverse la normalisation pour R3, hors des features du modèle."""
+        import json
+
+        from cyberstream_common.features import CANONICAL_FEATURES
+        from cyberstream_common.parsers import normalize_record
+
+        shipper = load_flow_shipper()
+        flow = shipper.convert({"src_ip": "172.30.0.11", "dst_ip": "172.30.0.66", "src_port": "80",
+                                "dst_port": "51234", "protocol": "6", "timestamp": "2026-12-10 14:32:05",
+                                "flow_duration": "35.0", "first_pkt_ack": "1", "inconnue": "2"})
+        envelope = json.dumps({"message": json.dumps(flow), "fields": {"topic": "raw-netflow"}})
+        kind, _key, payload = normalize_record("raw-netflow", 0, 8, envelope)
+        self.assertEqual(kind, "ok")
+        self.assertEqual(json.loads(payload)["features"], {"flow_duration": 35.0, "first_pkt_ack": 1.0})
+        self.assertNotIn("first_pkt_ack", CANONICAL_FEATURES)
+
 
 HAS_CIC = importlib.util.find_spec("cicflowmeter") is not None
 
@@ -115,6 +132,20 @@ class JavaFeaturesPatchTest(unittest.TestCase):
         self.assertAlmostEqual(data["pkt_len_mean"], 10 / 3, places=3)
         self.assertAlmostEqual(data["pkt_len_std"], 2.309, places=3)
         self.assertAlmostEqual(data["flow_duration"], 128, places=0)
+        self.assertEqual(data["first_pkt_ack"], 0)        # ouverture de connexion : SYN sans ACK
+
+    def test_flow_starting_with_syn_ack_is_marked(self):
+        """Sous charge, la capture perd des SYN : le flux commence par le SYN-ACK du serveur."""
+        self.shipper.patch_java_features()
+        from cicflowmeter.features.context import PacketDirection
+        from cicflowmeter.flow import Flow
+
+        synack = self.frame("172.30.0.11", "172.30.0.66", 80, 51234, "SA", 50.0)
+        ack = self.frame("172.30.0.66", "172.30.0.11", 51234, 80, "A", 50.0002)
+        flow = Flow(synack, PacketDirection.FORWARD)
+        flow.add_packet(synack, PacketDirection.FORWARD)
+        flow.add_packet(ack, PacketDirection.REVERSE)
+        self.assertEqual(flow.get_data()["first_pkt_ack"], 1)
 
     def test_flow_is_closed_on_first_fin(self):
         from types import SimpleNamespace
@@ -135,6 +166,13 @@ class JavaFeaturesPatchTest(unittest.TestCase):
         # FIN de l'autre côté : nouveau flux, qui n'est pas fermé (CICFlowMeter fait pareil)
         session.on_packet_received(self.frame(b[0], a[0], b[1], a[1], "FA", 1.003))
         self.assertEqual((len(written), len(session.flows)), (1, 1))
+        self.assertEqual(written[0]["first_pkt_ack"], 0)
+        # Ce reste de connexion va du port du serveur vers le port éphémère du client et
+        # commence par un ACK : marqué, R3 ne le compte pas comme un scan (bug n° 24)
+        session.garbage_collect(1.003 + self.shipper.IDLE_S + 1)
+        self.assertEqual(len(written), 2)
+        self.assertEqual((written[1]["src_ip"], int(written[1]["dst_port"])), (b[0], a[1]))
+        self.assertEqual(written[1]["first_pkt_ack"], 1)
 
 
 @unittest.skipUnless(HAS_PROM, "prometheus_client absent")

@@ -95,9 +95,9 @@ ok
 test_decision_thresholds_come_from_metadata (test_inference.DetectorTest.test_decision_thresholds_come_from_metadata) ... ok
 test_hot_reload_on_new_version (test_inference.DetectorTest.test_hot_reload_on_new_version) ... ok
 test_inference_latency (test_inference.DetectorTest.test_inference_latency) ... 
-  inférence classifieur + autoencodeur : 25 µs / flux
+  inférence classifieur + autoencodeur : 20 µs / flux
 ok
-test_invalid_models_at_start_do_not_raise (test_inference.DetectorTest.test_invalid_models_at_start_do_not_raise) ... modèles de /tmp/tmpohuw1doe invalides : pas d'inférence ML tant qu'ils ne sont pas corrigés
+test_invalid_models_at_start_do_not_raise (test_inference.DetectorTest.test_invalid_models_at_start_do_not_raise) ... modèles de /tmp/tmpgt1seas6 invalides : pas d'inférence ML tant qu'ils ne sont pas corrigés
 Traceback (most recent call last):
   File "/w/common/cyberstream_common/inference.py", line 60, in __init__
     self._try_load()
@@ -167,6 +167,8 @@ test_same_features_with_two_labels (test_ml_prepare.ContradictoryTest.test_same_
 test_monday_format_with_seconds (test_ml_prepare.ParseTimeTest.test_monday_format_with_seconds) ... ok
 test_twelve_hour_clock_without_am_pm (test_ml_prepare.ParseTimeTest.test_twelve_hour_clock_without_am_pm) ... ok
 test_unreadable_timestamp_is_nat (test_ml_prepare.ParseTimeTest.test_unreadable_timestamp_is_nat) ... ok
+test_incident_explanation_names_the_source (test_p2.ExplainTest.test_incident_explanation_names_the_source)
+Bug #25 : les alertes gardées par l'incident n'ont pas d'IP source, et l'explication ... ok
 test_incident_summary_and_auto_actions (test_p2.ExplainTest.test_incident_summary_and_auto_actions) ... ok
 test_ml_explanation (test_p2.ExplainTest.test_ml_explanation) ... ok
 test_rule_explanations_cite_threshold_and_evidence (test_p2.ExplainTest.test_rule_explanations_cite_threshold_and_evidence) ... ok
@@ -188,16 +190,20 @@ test_ip_exact_and_most_specific_cidr (test_p2.ThreatIntelTest.test_ip_exact_and_
 test_idle_flow_is_exported (test_services.FlowSessionPatchTest.test_idle_flow_is_exported) ... skipped 'cicflowmeter absent (image flowmeter)'
 test_convert_csv_row (test_services.FlowShipperTest.test_convert_csv_row) ... ok
 test_converted_flow_is_accepted_by_parser (test_services.FlowShipperTest.test_converted_flow_is_accepted_by_parser) ... ok
+test_flow_marker_reaches_the_event_but_not_the_model (test_services.FlowShipperTest.test_flow_marker_reaches_the_event_but_not_the_model)
+first_pkt_ack (bug n° 24) traverse la normalisation pour R3, hors des features du modèle. ... ok
 test_kafka_codecs_available (test_services.IndexerTest.test_kafka_codecs_available)
 Un lot lz4 dans un topic ne doit pas arrêter l'indexeur ni l'API. ... skipped 'httpx / aiokafka absents'
 test_routing_and_ids (test_services.IndexerTest.test_routing_and_ids) ... skipped 'httpx / aiokafka absents'
 test_flow_is_closed_on_first_fin (test_services.JavaFeaturesPatchTest.test_flow_is_closed_on_first_fin) ... skipped 'cicflowmeter absent (image flowmeter)'
+test_flow_starting_with_syn_ack_is_marked (test_services.JavaFeaturesPatchTest.test_flow_starting_with_syn_ack_is_marked)
+Sous charge, la capture perd des SYN : le flux commence par le SYN-ACK du serveur. ... skipped 'cicflowmeter absent (image flowmeter)'
 test_scan_probe_has_dataset_values (test_services.JavaFeaturesPatchTest.test_scan_probe_has_dataset_values) ... skipped 'cicflowmeter absent (image flowmeter)'
 test_counts_are_exact_beyond_200k (test_services.StatsTest.test_counts_are_exact_beyond_200k)
 L'ancienne file de 200 000 entrées plafonnait le compte de la dernière heure. ... skipped 'prometheus_client absent'
 test_snapshot (test_services.StatsTest.test_snapshot) ... skipped 'prometheus_client absent'
 
 ----------------------------------------------------------------------
-Ran 120 tests in 1.760s
+Ran 123 tests in 1.354s
 
-OK (skipped=32)
+OK (skipped=33)

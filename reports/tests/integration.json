@@ -1,54 +1,59 @@
 {
-  "run": 232,
-  "passed": 13,
-  "total": 13,
+  "run": 20,
+  "passed": 14,
+  "total": 14,
   "latency_s": {
-    "min": 0.1,
-    "median": 2.87,
-    "max": 6.57
+    "min": 0.06,
+    "median": 3.0,
+    "max": 4.45
   },
   "checks": [
     {
-      "check": "R1 BruteForce (10.99.232.10)",
+      "check": "R1 BruteForce (10.99.20.10)",
       "ok": true,
-      "latency_s": 2.87,
+      "latency_s": 3.1,
       "severity": "high"
     },
     {
-      "check": "R2 AccountCompromise (10.99.232.10)",
+      "check": "R2 AccountCompromise (10.99.20.10)",
       "ok": true,
-      "latency_s": 2.97,
+      "latency_s": 3.0,
       "severity": "critical"
     },
     {
-      "check": "R5 WebAttack (10.99.232.11)",
+      "check": "R5 WebAttack (10.99.20.11)",
       "ok": true,
-      "latency_s": 0.1,
+      "latency_s": 0.06,
       "severity": "high"
     },
     {
-      "check": "R5 WebAttack (10.99.232.12)",
+      "check": "R5 WebAttack (10.99.20.12)",
       "ok": true,
-      "latency_s": 0.2,
+      "latency_s": 0.16,
       "severity": "high"
     },
     {
-      "check": "R3 PortScan (10.99.232.13)",
+      "check": "R3 PortScan (10.99.20.13)",
       "ok": true,
-      "latency_s": 6.57,
+      "latency_s": 3.46,
       "severity": "medium"
     },
     {
-      "check": "R4 ScanThenExploit (10.99.232.13)",
+      "check": "R4 ScanThenExploit (10.99.20.13)",
       "ok": true,
-      "latency_s": 0.26,
+      "latency_s": 0.29,
       "severity": "critical"
     },
     {
-      "check": "R6 DoS (10.99.232.14)",
+      "check": "R6 DoS (10.99.20.14)",
       "ok": true,
-      "latency_s": 5.0,
+      "latency_s": 4.45,
       "severity": "high"
+    },
+    {
+      "check": "R3 ignore 80 restes de connexions, first_pkt_ack = 1 (10.99.20.17)",
+      "ok": true,
+      "value": null
     },
     {
       "check": "EF-05 événements normalisés (r1r2 : 26 attendus)",
@@ -74,7 +79,7 @@
       "value": {
         "auth_failed": 25,
         "auth_fail_ratio": 0.9615384615384616,
-        "window_start": "2026-12-06T01:59:50"
+        "window_start": "2026-12-06T02:57:50"
       }
     },
     {
@@ -83,8 +88,8 @@
       "value": {
         "count": 2,
         "types": {
-          "BruteForce": 1,
-          "AccountCompromise": 1
+          "AccountCompromise": 1,
+          "BruteForce": 1
         },
         "severity": "critical"
       }

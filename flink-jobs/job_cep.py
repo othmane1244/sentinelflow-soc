@@ -220,9 +220,16 @@ SELECT * FROM alerts_in WHERE `type` IN ('PortScan', 'WebAttack')
 CREATE TEMPORARY VIEW ssh_events AS
 SELECT * FROM events WHERE `source` = 'ssh' AND `action` IN ('auth_failed', 'auth_success')
 """)
+    # R3 ne compte que les ouvertures de connexion. Le flowmeter termine un flux sur son
+    # premier FIN, comme CICFlowMeter : la fin de chaque connexion HTTP ouvre un flux du
+    # serveur vers le port éphémère du client, et une inondation HTTP faisait du serveur web
+    # un « scanner » de centaines de ports (bug n° 24). Ces flux commencent par un ACK
+    # (first_pkt_ack = 1). Le rejeu CIC-IDS2017 n'a pas ce marqueur et compte comme avant.
+    # Limite : les scans dont les sondes portent ACK (nmap -sA, -sW, -sM) échappent à R3.
     t_env.execute_sql("""
 CREATE TEMPORARY VIEW flow_events AS
 SELECT * FROM events WHERE `source` IN ('netflow', 'replay') AND dst_port IS NOT NULL
+  AND COALESCE(`features`['first_pkt_ack'], 0.0) = 0.0
 """)
     # R6 compte les requêtes HTTP : en rejeu x50, un hôte légitime de CIC-IDS2017
     # dépasse vite 1 000 flux / 10 s, ce qui ferait des faux positifs.

@@ -14,7 +14,7 @@ qui s'en servirait recevrait des zéros sur le trafic du labo.
 from __future__ import annotations
 
 import math
-from typing import Mapping, Optional
+from typing import Iterable, Mapping, Optional
 
 # canonique -> colonne CIC-IDS2017 (après suppression des espaces en tête)
 CIC2017_COLUMNS: dict[str, str] = {
@@ -80,6 +80,13 @@ CIC2017_COLUMNS: dict[str, str] = {
 }
 
 CANONICAL_FEATURES: list[str] = list(CIC2017_COLUMNS)
+
+# Marqueurs calculés par le flowmeter du labo pour les règles CEP. Absents de CIC-IDS2017,
+# ils ne font pas partie du modèle (ni CANONICAL_FEATURES, ni metadata.json) : le parseur
+# les garde avec les features du flux, et le job ML ne les lit pas.
+#   first_pkt_ack : 1 si le flux TCP commence par un paquet ACK. Ce n'est pas une ouverture
+#   de connexion, mais la suite d'une connexion déjà vue (bug n° 24, règle R3).
+FLOW_MARKERS: tuple[str, ...] = ("first_pkt_ack",)
 
 # Features de CIC-IDS2017 que le labo ne peut pas reproduire : exclues du modèle par défaut
 # (ml/prepare_dataset.py). Les garder, c'est apprendre un artefact du dataset, que le
@@ -157,10 +164,10 @@ def protocol_name(value) -> Optional[str]:
         return text or None
 
 
-def clean_features(values: Mapping) -> dict[str, float]:
-    """Ne garde que les features canoniques numériques et finies."""
+def clean_features(values: Mapping, names: Iterable[str] = CANONICAL_FEATURES) -> dict[str, float]:
+    """Ne garde que les features nommées (par défaut, les canoniques) numériques et finies."""
     out: dict[str, float] = {}
-    for name in CANONICAL_FEATURES:
+    for name in names:
         if name not in values:
             continue
         try:

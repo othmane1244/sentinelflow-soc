@@ -123,6 +123,28 @@ du README), réglage des seuils, entraînement sur le vrai dataset, lot fédér�
   - Pourquoi un compteur doit venir du serveur et non de la liste affichée.
   - Pourquoi `expires` et pas `add_header` dans une `location` nginx.
 
+### 2026-12-06 · Faux positif R3 sur le serveur web, explications « depuis None » (Claude)
+
+- **Constat.** Pendant la démo, l'inondation HTTP fait signaler le serveur web 172.30.0.11
+  comme scanner par R3 : 7 alertes, jusqu'à 930 ports distincts en 30 s. L'explication des
+  incidents affiche aussi « depuis None » pour R3, R4 et R6.
+- **Diagnostic.**
+  - Le flowmeter termine un flux TCP sur son premier FIN, comme CICFlowMeter. Les paquets
+    suivants ouvrent un flux du port 80 du serveur vers le port éphémère du client : 1 091 flux
+    vers 1 027 ports pendant la démo. R3 les comptait comme des tentatives de connexion.
+  - L'incident garde des résumés d'alertes sans IP source, et l'explication de la dernière
+    alerte les lisait tels quels.
+- **Correctif.**
+  - Le flowmeter marque les flux qui commencent par un paquet ACK (`first_pkt_ack`). Le parseur
+    garde ce marqueur hors des features du modèle, et R3 ignore ces flux.
+  - L'explication remet l'IP de l'incident, et le résumé d'alerte garde l'IP de destination.
+  - Vérifié sur une nouvelle démo (aucune alerte R3 sur les serveurs, scan toujours vu) et par
+    le test d'intégration (14/14).
+- **À savoir expliquer.**
+  - Pourquoi un flux peut commencer par un ACK, et pourquoi ce n'est pas une tentative de connexion.
+  - Pourquoi le marqueur reste hors du modèle : il n'existe pas dans CIC-IDS2017.
+  - Quels scans R3 ne voit plus (sondes avec ACK : nmap `-sA`, `-sW`, `-sM`).
+
 ## Parties réécrites ou vérifiées par l'équipe
 
 | Fichier / module | Membre | Vérification ou modification | Date |
@@ -147,3 +169,4 @@ Une ou deux réponses courtes par membre, dans ses propres mots :
 12. Pourquoi « alert(user) » n'est-il plus une attaque XSS, alors que « alert(1) » l'est ? Quel compromis cela représente-t-il ?
 13. Pourquoi le classifieur ne voyait-il pas le scan du labo alors qu'il détecte PortScan sur le test de CIC-IDS2017 ? Comment l'a-t-on prouvé, puis corrigé ?
 14. Pourquoi la tuile « Incidents ouverts » plafonnait-elle à 200 ? Pourquoi `index.html` doit-il être revalidé à chaque chargement, alors que les scripts peuvent être gardés un an ?
+15. Pourquoi R3 prenait-il le serveur web pour un scanner pendant l'inondation HTTP ? Pourquoi le marqueur `first_pkt_ack` reste-t-il hors du modèle ML, et quels scans R3 ne voit-il plus ?

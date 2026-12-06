@@ -14,7 +14,8 @@ Les features sont recalculées selon les conventions du CICFlowMeter Java qui a
 produit CIC-IDS2017 (cic_java.py) : charge utile au lieu de la trame, en-tête TCP,
 écarts-types d'échantillon, découpage des super-paquets TSO/GRO, etc. Comme dans
 CICFlowMeter, un flux TCP se termine sur son premier FIN : les paquets suivants
-(FIN de l'autre côté, dernier ACK) ouvrent un nouveau flux.
+(FIN de l'autre côté, dernier ACK) ouvrent un nouveau flux. Le marqueur first_pkt_ack
+signale ces restes de connexions à la règle R3 (first_packet_ack).
 """
 from __future__ import annotations
 
@@ -118,6 +119,22 @@ def packet_info(packet, forward: bool):
     return Pkt(float(packet.time), forward, int(ip.len), int(ip.ihl) * 4, l4)
 
 
+def first_packet_ack(packets) -> float:
+    """Marqueur first_pkt_ack : 1 si le flux commence par un paquet TCP qui porte ACK.
+
+    Un flux se termine sur son premier FIN : les paquets suivants ouvrent un nouveau flux,
+    dans l'autre sens quand c'est le serveur qui répond. Sous charge, la capture perd aussi
+    des SYN, et un flux commence alors par le SYN-ACK du serveur. Ces restes de connexions
+    vont du port du service vers les ports éphémères du client : pendant une inondation
+    HTTP, R3 voyait le serveur web contacter des centaines de ports (bug n° 24). Une vraie
+    tentative de connexion commence par un SYN sans ACK.
+    """
+    if not packets:
+        return 0.0
+    first = packets[0][0]
+    return 1.0 if "TCP" in first and "A" in str(first["TCP"].flags) else 0.0
+
+
 def patch_java_features() -> None:
     """Flow.get_data renvoie les features calculées comme CICFlowMeter Java (cic_java.py)."""
     import cicflowmeter.flow as flow_module
@@ -131,6 +148,7 @@ def patch_java_features() -> None:
     def get_data(self) -> dict:
         data = original(self)
         data.update(java_features([packet_info(p, d == PacketDirection.FORWARD) for p, d in self.packets]))
+        data["first_pkt_ack"] = first_packet_ack(self.packets)
         return data
 
     get_data.java_aligned = True

@@ -239,7 +239,7 @@ flowchart LR
 |---|---|---|---|
 | **R1** | Force brute SSH | ≥ 20 échecs depuis une IP en 60 s | high |
 | **R2** | Compte compromis | ≥ 20 échecs puis un succès en 5 min | critical |
-| **R3** | Scan de ports | ≥ 50 ports distincts en 30 s | medium |
+| **R3** | Scan de ports | ≥ 50 ports distincts en 30 s ; les flux qui commencent par un ACK (restes de connexions) ne comptent pas | medium |
 | **R4** | Scan puis exploitation | scan (R3, ou PortScan ML de probabilité ≥ 0,9), puis attaque web signée de la même IP en moins de 10 min | critical |
 | **R5** | Attaque web | signature SQLi, XSS, traversée de répertoire, injection de commande | high |
 | **R6** | DoS HTTP | ≥ 1 000 requêtes en 10 s | high |

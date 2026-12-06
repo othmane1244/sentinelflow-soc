@@ -146,6 +146,22 @@ class ExplainTest(unittest.TestCase):
         self.assertEqual(auto_actions(inc), [{"action": "block_ip", "target": "203.0.113.7", "asset": "172.30.0.11"}])
         self.assertEqual(auto_actions({**inc, "types": {"Anomaly": 1}}), [])   # rien d'automatisable
 
+    def test_incident_explanation_names_the_source(self):
+        """Bug #25 : les alertes gardées par l'incident n'ont pas d'IP source, et l'explication
+        de la dernière alerte affichait « 4000 requêtes HTTP en 10 s depuis None »."""
+        from app.explain import explain_incident
+        from app.incidents import IncidentStore
+        store = IncidentStore()
+        for i, details in enumerate([{"rule": "R3", "distinct_ports": 80},
+                                     {"rule": "R4", "scan_detector": "cep", "scan_alert": "s", "web_alert": "w"},
+                                     {"rule": "R6", "requests": 4000}]):
+            inc, _ = store.ingest(alert(f"x{i}", ip="198.51.100.9", type_="DoS", dst="172.30.0.11",
+                                        details=details))
+            e = explain_incident(inc.to_dict())
+            self.assertIn("198.51.100.9", e["latest"]["why"], details["rule"])
+            self.assertNotIn("None", e["latest"]["why"], details["rule"])
+        self.assertIn("172.30.0.11", " ".join(e["latest"]["recommended"]))   # cible de la dernière alerte
+
 
 class ResponseModelTest(unittest.TestCase):
     def test_signature_detects_tampering(self):

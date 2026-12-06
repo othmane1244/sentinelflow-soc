@@ -1,0 +1,57 @@
+# Démo du labo après les correctifs n° 24 (R3) et 25 (explications), 6 décembre 2026
+# scenario_full.sh 2026-12-06T02:54:49Z puis dos_http.sh 2026-12-06T02:56:26Z (ab : 5 000 requêtes, 3 860 req/s)
+
+## Alertes depuis le début de la démo (index alerts)
+# Relevé fait après la fermeture de toutes les fenêtres de la démo : le watermark des fenêtres CEP était déjà
+# à 02:57:42 au relevé précédent, identique pour 172.30.0.11. La période inclut le test d'intégration
+# (IP 10.99.20.x, integration_after_r3_fix.txt), lancé juste après la démo.
+Alertes de 172.30.0.66 depuis 2026-12-06T02:54:49Z (secondes après le début du scénario) :
+  classifier   PortScan           low       x2    première à +   6.3 s
+  classifier   PortScan           high      x2    première à +   6.3 s
+  cep          PortScan           medium    x6    première à +   9.8 s
+  cep          WebAttack          high      x131  première à +  12.4 s
+  cep          ScanThenExploit    critical  x1    première à +  12.5 s
+  cep          AuthFailures       low       x3    première à +  45.0 s
+  cep          BruteForce         high      x2    première à +  53.5 s
+  autoencoder  Anomaly            medium    x1    première à +  99.7 s
+  classifier   DoS                high      x1    première à +  99.9 s
+  cep          AccountCompromise  critical  x1    première à + 101.3 s
+  cep          DoS                high      x6    première à + 102.2 s
+  classifier   DoS                low       x1    première à + 102.2 s
+  classifier+autoencoder DoS                medium    x1    première à + 103.7 s
+PortScan ML avant R3 de 3.4 s
+Alertes d'autres IP sur la même période : {('172.30.0.11', 'autoencoder', 'Anomaly', 'medium'): 1, ('10.99.20.11', 'cep', 'WebAttack', 'high'): 1, ('10.99.20.12', 'cep', 'WebAttack', 'high'): 1, ('10.99.20.10', 'cep', 'BruteForce', 'high'): 1, ('10.99.20.10', 'cep', 'AccountCompromise', 'critical'): 1, ('10.99.20.13', 'cep', 'PortScan', 'medium'): 6, ('10.99.20.14', 'cep', 'DoS', 'high'): 5, ('10.99.20.13', 'cep', 'WebAttack', 'high'): 1, ('10.99.20.13', 'cep', 'ScanThenExploit', 'critical'): 1, ('10.99.20.10', 'cep', 'AuthFailures', 'low'): 1}
+
+## Flux bruts (raw-netflow) et événements normalisés : effet du marqueur first_pkt_ack
+flux bruts depuis le début : 2552
+(côté, first_pkt_ack) : nombre de flux
+  ('client', 0.0) : 702
+  ('client', 1.0) : 731
+  ('client', None) : 80
+  ('serveur', 1.0) : 1039
+IP source : ports distincts max sur 30 s, tous les flux -> flux gardés par R3 (seuil 50)
+  172.30.0.66        71 ->    71   (1283 flux)
+  172.30.0.11       989 ->     0   (1056 flux)
+  10.99.20.17        80 ->     0   (80 flux)
+  10.99.20.13        80 ->    80   (80 flux)
+  172.30.0.10         5 ->     0   (53 flux)
+événements netflow normalisés : {'avec first_pkt_ack': 2472, 'sans': 80}
+
+## Chronologie SSH (R2 suit la connexion réussie de 3,6 s)
+SSH : 41 échecs, 1 succès
+  1er échec +39.9 s ; dernier échec +100.2 s
+  20e échec +50.5 s
+  succès +97.7 s
+  R1b émise +  45.0 s ; dernier événement du motif +  39.9 s ; écart 5.1 s
+  R1  émise +  53.5 s ; dernier événement du motif +  50.5 s ; écart 3.0 s
+  R1b émise +  74.4 s ; dernier événement du motif +  53.3 s ; écart 21.1 s
+  R1  émise + 100.3 s ; dernier événement du motif +  96.5 s ; écart 3.8 s
+  R2  émise + 101.3 s ; dernier événement du motif +  97.7 s ; écart 3.6 s
+  R1b émise + 104.0 s ; dernier événement du motif + 100.2 s ; écart 3.7 s
+
+## Explications servies par l'API (/api/incidents/{id}/explain), incident de la démo
+== 172.30.0.66 : 6 incident(s)
+  37d464eff775 critical new          155 alertes, types {'PortScan': 10, 'WebAttack': 131, 'ScanThenExploit': 1, 'BruteForce': 2, 'Anomaly': 1, 'DoS': 9, 'AccountCompromise': 1}
+    dernière alerte : 1849 requêtes HTTP en 10 s depuis 172.30.0.66 (seuil R6 : 1000).
+    10 dernières alertes expliquées : [('cep', 'AccountCompromise'), ('cep', 'BruteForce'), ('cep', 'DoS'), ('classifier', 'DoS'), ('classifier+autoencoder', 'DoS')]
+    « None » dans les explications : 0 sur 12

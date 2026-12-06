@@ -129,7 +129,9 @@ def explain_incident(incident: dict) -> dict:
     """Synthèse d'un incident (dictionnaire de Incident.to_dict())."""
     types = incident.get("types") or {}
     alerts = incident.get("alerts") or []
-    latest = alerts[0] if alerts else {}
+    # Les alertes d'un incident sont des résumés sans IP source, qui est la clé de
+    # l'incident : sans elle, l'explication affichait « depuis None » (constaté en démo).
+    latest = {**alerts[0], "src_ip": incident.get("src_ip")} if alerts else {}
     user = next(((a.get("details") or {}).get("user") for a in alerts if (a.get("details") or {}).get("user")),
                 None)
     dst = (incident.get("dst_ips") or ["la cible"])[0]

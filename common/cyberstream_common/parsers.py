@@ -22,7 +22,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional
 from urllib.parse import unquote_plus
 
-from .features import clean_features, protocol_name
+from .features import FLOW_MARKERS, clean_features, protocol_name
 from .schema import dumps, event_id_from, make_event, parse_iso, to_iso, utcnow
 from .signatures import web_signature
 
@@ -202,12 +202,13 @@ def parse_web(line: str, fields: dict) -> dict:
 # Flux réseau (CICFlowMeter du labo ou rejeu CIC-IDS2017)
 # ---------------------------------------------------------------------------
 def parse_flow(obj: dict, now: datetime) -> dict:
-    features = obj.get("features")
-    if not isinstance(features, dict):
+    raw = obj.get("features")
+    if not isinstance(raw, dict):
         raise ParseError("flux sans dictionnaire 'features'")
-    features = clean_features(features)
+    features = clean_features(raw)
     if not features:
         raise ParseError("aucune feature numérique exploitable")
+    features.update(clean_features(raw, FLOW_MARKERS))   # hors modèle, lus par la règle R3
     ts = parse_iso(obj["timestamp"]) if isinstance(obj.get("timestamp"), str) else None
     try:
         dst_port = int(float(obj["dst_port"])) if obj.get("dst_port") is not None else None

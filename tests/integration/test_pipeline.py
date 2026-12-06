@@ -19,7 +19,7 @@ from kafka_utils import api_get, flow, percentile, producer, ssh_line, tail_cons
 
 RUN = random.randint(1, 250)
 IP = {name: f"10.99.{RUN}.{i}" for i, name in enumerate(
-    ["r1r2", "sqli", "xss", "scan", "flood", "heartbeat", "dlq"], start=10)}
+    ["r1r2", "sqli", "xss", "scan", "flood", "heartbeat", "dlq", "replies"], start=10)}
 TIMEOUT_S = 120
 REPORT = Path("reports/tests/integration.json")
 
@@ -33,6 +33,8 @@ EXPECTED = [
     ("R4", "ScanThenExploit", IP["scan"]),
     ("R6", "DoS", IP["flood"]),
 ]
+# alertes qui ne doivent pas venir : restes de connexions d'un serveur (bug n° 24)
+UNEXPECTED = [("R3", "PortScan", IP["replies"])]
 
 
 def heartbeat(stop: threading.Event) -> None:
@@ -80,7 +82,7 @@ def main() -> int:
                 if topic == "alerts":
                     rule = (data.get("details") or {}).get("rule")
                     key = (rule, data.get("type"), data.get("src_ip"))
-                    if key in EXPECTED and key not in found:
+                    if (key in EXPECTED or key in UNEXPECTED) and key not in found:
                         found[key] = data
                         received_at[key] = now
                         print(f"  alerte {rule:3} {data['type']:18} {data['src_ip']:15} gravité {data['severity']}")
@@ -115,6 +117,12 @@ def main() -> int:
     # --- R3 : 80 ports distincts en quelques secondes
     for port in range(1, 81):
         p.produce("raw-netflow", flow(IP["scan"], port), key=IP["scan"])
+    # Cas négatif (bug n° 24) : 80 restes de connexions d'un serveur vers 80 ports éphémères.
+    # Ils commencent par un ACK (first_pkt_ack = 1) : R3 ne doit pas y voir un scan.
+    for port in range(51001, 51081):
+        p.produce("raw-netflow", flow(IP["replies"], port, features={
+            "flow_duration": 50.0, "tot_fwd_pkts": 1.0, "ack_flag_cnt": 1.0, "first_pkt_ack": 1.0}),
+            key=IP["replies"])
     p.flush(10)
     sent_at["R3"] = time.time()
     # --- R6 : 1 200 requêtes HTTP de la même IP
@@ -139,7 +147,7 @@ def main() -> int:
     sent_at["R4"] = time.time()
 
     deadline = time.time() + TIMEOUT_S
-    while time.time() < deadline and (len(found) < len(EXPECTED) or len(dlq) < 2
+    while time.time() < deadline and (any(k not in found for k in EXPECTED) or len(dlq) < 2
                                        or features.get(IP["r1r2"], {}).get("auth_failed") != 25):
         time.sleep(0.2)
     done.set()
@@ -157,6 +165,10 @@ def main() -> int:
         checks.append({"check": f"{rule} {key[1]} ({key[2]})", "ok": ok,
                        "latency_s": round(latency, 2) if latency is not None else None,
                        "severity": found[key]["severity"] if ok else None})
+    replies = ("R3", "PortScan", IP["replies"])
+    checks.append({"check": f"R3 ignore 80 restes de connexions, first_pkt_ack = 1 ({IP['replies']})",
+                   "ok": replies not in found and ("R3", "PortScan", IP["scan"]) in found,
+                   "value": (found.get(replies) or {}).get("details")})
     checks.append({"check": "EF-05 événements normalisés (r1r2 : 26 attendus)", "ok": normalized.get(IP["r1r2"]) == 26,
                    "value": normalized.get(IP["r1r2"])})
     checks.append({"check": "EF-05 schéma commun respecté", "ok": not schema_errors, "value": schema_errors[:3]})

@@ -99,7 +99,8 @@ def _intern(value):
 
 def _summary(alert: dict) -> dict:
     """Résumé gardé en mémoire (50 par incident) : les valeurs catégorielles sont
-    internées pour ne pas retenir les chaînes décodées de chaque alerte."""
+    internées pour ne pas retenir les chaînes décodées de chaque alerte. Pas d'IP source :
+    c'est la clé de l'incident (explain_incident la remet)."""
     details = alert.get("details") or {}
     return {
         "alert_id": alert.get("alert_id"),
@@ -108,6 +109,7 @@ def _summary(alert: dict) -> dict:
         "severity": _intern(alert.get("severity")),
         "type": _intern(alert.get("type")),
         "detector": _intern(alert.get("detector")),
+        "dst_ip": _intern(alert.get("dst_ip")),
         "score": alert.get("score"),
         "evidence": alert.get("evidence") or [],
         "details": {_intern(k): _intern(v) for k, v in details.items()},

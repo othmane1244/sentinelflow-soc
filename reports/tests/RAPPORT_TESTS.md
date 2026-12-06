@@ -14,7 +14,7 @@ Chaque chiffre de ce rapport renvoie à un fichier de preuve de `reports/tests/`
 
 | Campagne | Résultat | Preuve |
 |---|---|---|
-| Tests unitaires | **120 tests, 0 échec** (répartis sur les images api, ml et flowmeter, 6 décembre) ; couverture 70 % (image api, 5 décembre) | `unit_api_image.txt`, `unit_ml_image.txt`, `unit_flowmeter_image.txt`, `unit_host.txt` |
+| Tests unitaires | **123 tests, 0 échec** (répartis sur les images api, ml et flowmeter, 6 décembre) ; couverture 70 % (image api, 5 décembre) | `unit_api_image.txt`, `unit_ml_image.txt`, `unit_flowmeter_image.txt`, `unit_host.txt` |
 | Intégration bout en bout (injection Kafka) | **13/13 vérifications × 5 exécutions** (R1–R6, EF-05/06/07/12, API) | `integration_run1..5.json/.log` |
 | Intégration labo réel (hydra, nmap, sqlmap, ab) | Détections R1, R2, R3, R5, R6 et ML ; R3 à **10,3 s** sur vrai nmap (30 s avant correctif) | `lab_attacks.log`, `lab_latency_portscan.json`, `lab_latency_dos.json` |
 | Performance T4 (1 000 msg/s, 60 s) | **0 perte, 0 doublon**, latence alerte p95 **0,45 s** / p99 1,2 s | `load_1000eps.json`, `docker_stats_1000eps.txt` |
@@ -24,6 +24,7 @@ Chaque chiffre de ce rapport renvoie à un fichier de preuve de `reports/tests/`
 | Volume d'alertes ML (après correctif n° 11) | 1 000 msg/s : **29 505 → 5 863** alertes, **au plus 1** par (IP, type, détecteur, gravité, minute), 0 R4 parasite (2 297 avant) ; DoS `ab` réel : **1 097 → 11** | `load_1000eps_ml_dedup.json`, `lab_latency_dos_after_dedup.json` |
 | R4 sur preuves fiables (`test_r4_filter.py`) | **2/5 avant → 5/5 après** : plus de R4 `critical` bâti sur des erreurs du classifieur | `r4_filter_before.json`, `r4_filter.json` |
 | Intégration après correctifs n° 11 et 12 | **13/13** | `integration_after_ml_dedup.txt` |
+| Intégration après correctifs n° 24 et 25 | **14/14**, dont un cas nouveau : 80 restes de connexions ne déclenchent pas R3 | `integration_after_r3_fix.txt` |
 
 | **Priorités P0–P2 (section 9)** | ML évalué (chaîne), reprise TM/JM **0 perte, 0 désordre**, statuts persistants (API **et** Kafka recréés), faux positifs web **4/5 → 0/5**, latence console p95 **≤ 0,19 s** jusqu'à 5 000 lignes/s, blocage approuvé **7/7** | section 9 |
 
@@ -31,21 +32,25 @@ Chaque chiffre de ce rapport renvoie à un fichier de preuve de `reports/tests/`
 
 ## 2. Tests unitaires
 
-Dernière exécution le 6 décembre 2026 : **120 tests**.
+Dernière exécution le 6 décembre 2026 : **123 tests**.
 
 | Image | Python | Exécutés | Ignorés (dépendance absente) | Résultat |
 |---|---|---|---|---|
-| `cyberstream/api` | 3.11.9 | 94 | 26 | OK |
-| `cyberstream/ml` | 3.11.9 | 88 | 32 | OK |
-| `cyberstream/flowmeter` | 3.11.9 | 68 | 52 | OK |
+| `cyberstream/api` | 3.11.9 | 96 | 27 | OK |
+| `cyberstream/ml` | 3.11.9 | 90 | 33 | OK |
+| `cyberstream/flowmeter` | 3.11.9 | 71 | 52 | OK |
 
-Chacun des 120 tests passe dans au moins une image. Les 3 tests ignorés à la fois par `api` et
+Chacun des 123 tests passe dans au moins une image. Les 4 tests ignorés à la fois par `api` et
 par `ml` portent sur la capture par cicflowmeter : export des flux inactifs, features alignées sur
-le dataset et fin de flux sur le premier FIN. Ils passent dans `flowmeter`.
+le dataset, fin de flux sur le premier FIN et marqueur `first_pkt_ack`. Ils passent dans `flowmeter`.
 
 - **Couverture (image api) : 70 %.** Elle est de 91 % sur `parsers.py`, 97 % sur `incidents.py` et `stats.py`, 100 % sur `signatures.py`.
   `main.py` est à 60 % : les consommateurs Kafka ne tournent pas en test unitaire, ils sont couverts par l'intégration.
 - **Inférence ONNX :** classifieur + autoencodeur en **17 µs par flux**, sur des modèles ONNX construits à la main (`test_inference.py`).
+- **Tests ajoutés le 6 décembre (faux positif R3 et explications, bugs n° 24 et 25) :**
+  - `test_services.py` : le marqueur `first_pkt_ack` vaut 0 pour une sonde SYN, et 1 pour un flux qui commence par un SYN-ACK ou par le FIN d'une connexion déjà vue (vrai cicflowmeter, paquets scapy). Il traverse la normalisation sans entrer dans les features du modèle ;
+  - `test_p2.py` : l'explication d'un incident nomme l'IP source pour R3, R4 et R6, sans « None », et la cible dans les actions recommandées ;
+  - `tests/integration/test_pipeline.py` : 80 restes de connexions (`first_pkt_ack = 1`) vers 80 ports ne déclenchent pas R3, alors que le scan de la même série le déclenche.
 - **Tests ajoutés le 6 décembre (compteur d'incidents de la console, bug n° 22) :**
   - `test_incidents.py` : `counts()` compte tous les incidents ouverts, au-delà des 200 que renvoie la liste ;
   - `test_api.py` : avec 205 incidents ouverts, le snapshot de la WebSocket envoie 200 incidents, et ses statistiques en annoncent 205, comme `/api/stats`.
@@ -360,6 +365,8 @@ Objectif < 5 s atteint à tous les paliers, sans perte. À 5 000 lignes/s, le Ta
 | 21 | Le classifieur classait en Normal les 114 flux d'un scan nmap du labo (probabilité de PortScan < 1e-5). Il reconnaît pourtant PortScan sur le test de CIC-IDS2017. L'autoencodeur levait de fausses anomalies sur les flux HTTP et SSH | **écart entre entraînement et production** : cicflowmeter 0.1.9 (labo) ne calcule pas les features comme le CICFlowMeter Java du dataset. Il mesure la trame au lieu de la charge utile et prend l'en-tête IP au lieu de l'en-tête TCP. Il calcule des écarts-types de population et ne redécoupe pas les super-paquets TSO/GRO (trames jusqu'à 5 814 octets). Les drapeaux TCP du dataset ne sont pas reproductibles | `ingestion/netflow/cic_java.py` recalcule les features selon les conventions Java (bourrage Ethernet et premier paquet compté deux fois compris), avec des tests dont les valeurs attendues viennent de flux réels du dataset. Le flux est terminé sur le premier FIN. Les 7 features de drapeaux sont retirées et les modèles ré-entraînés. Les flux de durée nulle ne sont pas notés. **Vérifié** : les 72 flux complets d'un scan ont exactement la signature des flux PortScan du dataset ; pendant la démo, 73/73 sont classés PortScan (`lab_demo_ml.json`) |
 | 22 | La tuile « Incidents ouverts » de la console affichait 200, puis 201, alors que l'API comptait 627 incidents ouverts | la console comptait les incidents de sa liste. Or, à la connexion, le snapshot de la WebSocket n'en envoie que 200 : les prioritaires, critiques et récents en tête | l'API ajoute le compte réel (`incident_counts`) aux statistiques qu'elle envoie chaque seconde, ainsi qu'à `/api/stats`. La tuile affiche ce compte et la liste indique « 200 affichés sur 627 ». **Vérifié** dans la console : 627 |
 | 23 | Après une mise à jour, le navigateur gardait l'ancienne console | `index.html` était servi sans `Cache-Control`. Le navigateur le réutilisait sans revalider (cache heuristique), et il pointait vers l'ancien script | `expires -1` sur `index.html` (`Cache-Control: no-cache`) et `expires 1y` sur les scripts aux noms hachés. On utilise `expires` plutôt que `add_header`, qui aurait annulé les en-têtes de sécurité du serveur. **Vérifié** : en-têtes de cache et de sécurité présents |
+| 24 | Pendant l'inondation HTTP de la démo, R3 signalait le **serveur web** 172.30.0.11 comme scanner : 7 alertes, jusqu'à 930 ports distincts en 30 s. Émises 15 à 30 s après les flux, elles faisaient aussi le pic de latence du panneau ENF-01 de Grafana | le flowmeter termine un flux sur son premier FIN, comme CICFlowMeter. La fin de chaque connexion HTTP ouvre donc un flux du port 80 du serveur vers le port éphémère du client : 1 091 flux vers 1 027 ports pendant la démo. Sous charge, la capture perd aussi des SYN, et des flux commencent par le SYN-ACK du serveur | le flowmeter ajoute le marqueur `first_pkt_ack` : le flux commence par un paquet TCP qui porte ACK. Le parseur le garde à côté des features, hors du modèle (`FLOW_MARKERS`), et la vue de R3 écarte ces flux. Le rejeu CIC-IDS2017, sans marqueur, compte comme avant. **Vérifié** (`lab_demo_r3_fix.txt`) : sur une nouvelle démo, 172.30.0.11 atteint 989 ports sur 30 s avec tous les flux et 0 avec le filtre, sans aucune alerte R3 sur les serveurs. Le scan nmap reste à 71 ports, et R3 le signale à +9,8 s. Intégration : 14/14 |
+| 25 | L'explication d'un incident affichait « … requêtes HTTP en 10 s depuis None » (R6), de même pour R3 et R4 | l'incident ne garde de chaque alerte qu'un résumé, sans l'IP source, qui est sa clé. L'explication de la dernière alerte lisait ce résumé tel quel ; celle des 10 dernières alertes remettait déjà l'IP | `explain_incident` remet l'IP de l'incident. Le résumé garde aussi l'IP de destination : les actions recommandées nomment la cible. **Vérifié** : « 1849 requêtes HTTP en 10 s depuis 172.30.0.66 », et aucun « None » dans les explications des 13 incidents des IP du labo |
 
 ### 9.10 Limites connues
 
@@ -370,7 +377,9 @@ Objectif < 5 s atteint à tous les paliers, sans perte. À 5 000 lignes/s, le Ta
   - labo aligné sur le CICFlowMeter du dataset (bug n° 21), mais trois écarts subsistent :
     - la capture scapy perd des paquets au-delà de quelques milliers par seconde. Sur un scan nmap `-T4`, 115 flux sur 188 n'ont qu'un paquet et ne sont pas notés ;
     - un flux est exporté après 3 s d'inactivité ou 30 s de durée, contre 120 s dans CICFlowMeter ;
-    - hydra et sqlmap ne produisent pas les flux de Patator et de Selenium (outils du dataset) : le classifieur ne les reconnaît pas. R1, R2 et R5 les détectent.
+    - hydra et sqlmap ne produisent pas les flux de Patator et de Selenium (outils du dataset) : le classifieur ne les reconnaît pas. R1, R2 et R5 les détectent ;
+  - pendant l'inondation HTTP du labo, l'autoencodeur lève encore une anomalie `medium` sur le serveur web (une par démo).
+- **R3 ne compte que les flux qui commencent sans ACK** (bug n° 24) : les scans dont les sondes portent ACK (nmap `-sA`, `-sW`, `-sM`) lui échappent. Ils servent surtout à cartographier un pare-feu.
 - **Seuils fixes** : B9–B11 passent juste sous R3 et R6. La corrélation multi-sources ne voit que ce qui a déjà déclenché une alerte. Une détection « lente » demanderait des fenêtres longues ou des seuils adaptatifs par IP.
 - **Threat intel de démonstration** : `config/threat-intel/lab-demo.csv` marque l'attaquant du labo (172.30.0.66) en confiance haute. Ses incidents sont donc relevés d'un niveau. Les vraies listes s'obtiennent par `scripts/update_threat_intel.py`, qui télécharge et n'est donc pas lancé automatiquement.
 - **Réponse** : seul le blocage d'IP sur les deux cibles du labo est automatisé (pare-feu side-car). Les autres actions du playbook restent des recommandations.
